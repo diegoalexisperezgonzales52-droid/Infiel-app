@@ -2607,4 +2607,293 @@ syncCfg(); renderHist(); ping();
   setTimeout(syncLayout, 700);
 })();
 </script>
+<style id="infiel-vip-hub-css">
+  .inf-vip-access-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px 15px;
+    border: 0;
+    border-radius: 14px;
+    font-weight: 900;
+    font-size: 14.5px;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4);
+    box-shadow: 0 10px 26px rgba(139, 92, 246, .35);
+  }
+  .inf-vip-hub-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(7, 3, 18, .86);
+    backdrop-filter: blur(7px);
+  }
+  .inf-vip-hub-backdrop.open { display: flex; }
+  .inf-vip-hub-card {
+    width: min(440px, 100%);
+    max-height: 88dvh;
+    overflow: auto;
+    margin: auto;
+    padding: 18px;
+    border-radius: 22px;
+    color: #fff;
+    background: linear-gradient(160deg, #2b1055, #831843 62%, #172554);
+    border: 1.5px solid rgba(251, 113, 133, .7);
+    box-shadow: 0 22px 55px rgba(0, 0, 0, .6);
+  }
+  .inf-hub-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  .inf-hub-tab {
+    flex: 1;
+    min-width: 92px;
+    padding: 8px 9px;
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,.22);
+    background: rgba(15, 7, 32, .65);
+    color: #fce7f3;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .inf-hub-tab.active {
+    background: linear-gradient(90deg, #ec4899, #8b5cf6);
+    border-color: transparent;
+    color: #fff;
+  }
+  .inf-hub-box input, .inf-hub-box textarea {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(244, 114, 182, .55);
+    background: rgba(11, 5, 24, .92);
+    color: #fff;
+  }
+  .inf-hub-go {
+    width: 100%;
+    margin-top: 10px;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 12px;
+    font-weight: 900;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+  }
+  .inf-owner-footer-wrap {
+    width: 100%;
+    max-width: 520px;
+    margin: 46px auto 24px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .inf-owner-footer-btn {
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(244, 114, 182, .45);
+    background: rgba(18, 9, 36, .9);
+    color: #f9a8d4;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .inf-owner-float-btn { display: none !important; }
+</style>
+<script id="infiel-vip-hub-js">
+(function(){
+  const KEY = (window.INF_CFG && window.INF_CFG.key) || "infiel60660983.";
+  const readJ = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; } };
+  const writeJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  let tab = "pay";
+  let timerId = null;
+
+  const ensureHub = () => {
+    if (document.getElementById("infVipHubModal")) return;
+    const m = document.createElement("div");
+    m.id = "infVipHubModal";
+    m.className = "inf-vip-hub-backdrop";
+    m.innerHTML = `
+      <div class="inf-vip-hub-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div style="font-weight:900;font-size:17px">👑 Zona VIP</div>
+          <button type="button" id="infHubClose" style="border:0;border-radius:10px;padding:6px 11px;background:#0f0720;color:#fff;font-weight:700;cursor:pointer">Cerrar</button>
+        </div>
+        <div class="inf-hub-tabs">
+          <button type="button" class="inf-hub-tab active" data-htab="pay">Pago / 60s</button>
+          <button type="button" class="inf-hub-tab" data-htab="code">Mi código</button>
+          <button type="button" class="inf-hub-tab" data-htab="cases">Mis casos</button>
+          <button type="button" class="inf-hub-tab" data-htab="fb">Quejas</button>
+        </div>
+        <div id="infHubBody" class="inf-hub-box"></div>
+      </div>
+    `;
+    document.body.appendChild(m);
+    m.querySelector("#infHubClose").onclick = () => m.classList.remove("open");
+    m.addEventListener("click", (e) => { if (e.target === m) m.classList.remove("open"); });
+    m.querySelectorAll("[data-htab]").forEach(b => {
+      b.onclick = () => {
+        tab = b.dataset.htab;
+        m.querySelectorAll("[data-htab]").forEach(x => x.classList.toggle("active", x === b));
+        renderHub();
+      };
+    });
+  };
+
+  const renderHub = () => {
+    const m = document.getElementById("infVipHubModal");
+    if (!m) return;
+    const body = m.querySelector("#infHubBody");
+    const lastYape = readJ("inf_yape_v3", null);
+    const activeCode = localStorage.getItem("infiel_vip_active_code") || "";
+    const cases = readJ("infiel_cases_queue_v2", readJ("inf_cases_v3", []));
+    const fb = readJ("infiel_feedback_v1", []);
+    const opts = readJ("infiel_owner_options_v1", ["Historial de casos", "Alerta de respuesta"]);
+
+    if (tab === "pay") {
+      body.innerHTML = `
+        <div style="font-size:13px;color:#fde68a">Envía tu comprobante y espera la validación en 60s.</div>
+        <input id="hubDigits" maxlength="3" inputmode="numeric" placeholder="3 últimos dígitos del comprobante">
+        <input id="hubName" placeholder="Tu nombre">
+        <input id="hubDesc" placeholder="Detalle corto (opcional)">
+        <button type="button" class="inf-hub-go" id="hubStart60">Iniciar validación VIP (60s)</button>
+        <div id="hubTimerBox" style="margin-top:10px;font-size:13px;color:#86efac">
+          ${lastYape && lastYape.code ? "Último código: <b>" + lastYape.code + "</b> (" + (lastYape.status || "pendiente") + ")" : "Listo para validar."}
+        </div>
+      `;
+      body.querySelector("#hubStart60").onclick = () => {
+        const d = (body.querySelector("#hubDigits").value || "").replace(/\D/g, "").slice(0, 3);
+        const n = (body.querySelector("#hubName").value || "").trim();
+        const desc = (body.querySelector("#hubDesc").value || "").trim();
+        if (d.length < 3 || !n) return alert("Ingresa los 3 dígitos y tu nombre.");
+        if (typeof window.infStart60 === "function") {
+          m.classList.remove("open");
+          window.infStart60(d, n, desc);
+          return;
+        }
+        const code = "VIP-" + d + "-" + Math.floor(1000 + Math.random() * 9000);
+        const req = { d, n, desc, status: "pending", code };
+        writeJ("inf_yape_v3", req);
+        writeJ("inf_yape_pending_v2", { digits: d, name: n, desc, status: "pending", code });
+        clearInterval(timerId);
+        let sec = 60;
+        const box = body.querySelector("#hubTimerBox");
+        timerId = setInterval(() => {
+          const cur = readJ("inf_yape_v3", req);
+          if (cur.status === "ok") {
+            clearInterval(timerId);
+            box.innerHTML = "¡Felicidades! Código VIP: <b>" + cur.code + "</b>";
+            return;
+          }
+          sec = Math.max(0, sec - 1);
+          box.innerHTML = "Estatus: Online · Validando (" + sec + "s) · Código: <b>" + code + "</b>";
+          if (sec <= 0) clearInterval(timerId);
+        }, 1000);
+      };
+    } else if (tab === "code") {
+      body.innerHTML = `
+        <div style="font-size:13px;color:#fbcfe8">Inicia aquí con tu código VIP y sus funciones:</div>
+        <input id="hubCodeInp" value="${activeCode}" placeholder="Pega tu código VIP (ej. VIP-482-1234)">
+        <button type="button" class="inf-hub-go" id="hubSaveCode">Activar código VIP</button>
+        <div style="margin-top:10px;font-size:12px;color:#a7f3d0">Opciones activas: ${opts.join(" · ")}</div>
+      `;
+      body.querySelector("#hubSaveCode").onclick = () => {
+        const c = (body.querySelector("#hubCodeInp").value || "").trim();
+        if (!c) return alert("Escribe tu código VIP.");
+        localStorage.setItem("infiel_vip_active_code", c);
+        alert("Código VIP activado: " + c);
+        renderHub();
+      };
+    } else if (tab === "cases") {
+      body.innerHTML = cases.length
+        ? cases.slice(0, 6).map((c, i) => `
+            <div style="padding:9px;margin-top:8px;border-radius:11px;background:rgba(255,255,255,.06);font-size:12.5px">
+              <b>#${i + 1} ${c.partnerName || c.name || "Pareja"}</b> (${c.age || "?"})
+              <div style="color:#86efac;margin-top:3px">${c.verdict || c.ans || "En espera de respuesta"}</div>
+            </div>
+          `).join("")
+        : `<div style="font-size:13px;color:#cbd5e1">Aún no hay casos enviados.</div>`;
+    } else {
+      body.innerHTML = `
+        <div style="font-size:13px;color:#67e8f9">Quejas, mejoras y más opciones:</div>
+        <textarea id="hubFbTxt" rows="2" placeholder="Ej. Mejora esto, queremos más opciones..."></textarea>
+        <button type="button" class="inf-hub-go" id="hubFbSend">Enviar queja o mejora</button>
+        <div style="margin-top:10px">
+          ${fb.slice(0, 5).map(x => `<div style="padding:8px;margin-top:6px;border-radius:10px;background:rgba(255,255,255,.06);font-size:12px"><b>${x.text}</b><div style="color:#93c5fd">Dueño: ${x.reply || "Pendiente"}</div></div>`).join("")}
+        </div>
+      `;
+      body.querySelector("#hubFbSend").onclick = () => {
+        const t = (body.querySelector("#hubFbTxt").value || "").trim();
+        if (!t) return alert("Escribe tu mensaje.");
+        const arr = readJ("infiel_feedback_v1", []);
+        arr.unshift({ text: t, reply: "Pendiente", ts: Date.now() });
+        writeJ("infiel_feedback_v1", arr);
+        renderHub();
+      };
+    }
+  };
+
+  const syncButtonsAndFooter = () => {
+    ensureHub();
+    const shell = document.getElementById("infCleanLanding");
+    const analyzeBtn = document.getElementById("infAnalyzeBtn");
+
+    // Reemplazar botón VIP viejo por "Acceder a VIP" (sin mostrar número)
+    const oldVip = document.getElementById("infVipCtaBtn");
+    if (oldVip && !oldVip.dataset.hubBound) {
+      oldVip.dataset.hubBound = "1";
+      oldVip.className = "inf-vip-access-btn";
+      oldVip.textContent = "👑 Acceder a VIP";
+      oldVip.onclick = (e) => {
+        e.preventDefault();
+        renderHub();
+        document.getElementById("infVipHubModal").classList.add("open");
+      };
+    } else if (shell && analyzeBtn && !document.getElementById("infVipCtaBtn")) {
+      const b = document.createElement("button");
+      b.id = "infVipCtaBtn";
+      b.type = "button";
+      b.className = "inf-vip-access-btn";
+      b.textContent = "👑 Acceder a VIP";
+      b.onclick = () => { renderHub(); document.getElementById("infVipHubModal").classList.add("open"); };
+      analyzeBtn.insertAdjacentElement("afterend", b);
+    }
+
+    // Acceso del dueño bien abajo
+    if (!document.getElementById("infOwnerFooterWrap")) {
+      const wrap = document.createElement("div");
+      wrap.id = "infOwnerFooterWrap";
+      wrap.className = "inf-owner-footer-wrap";
+      wrap.innerHTML = `<button type="button" class="inf-owner-footer-btn" id="infOwnerFooterBtn">Panel del dueño</button>`;
+      document.body.appendChild(wrap);
+      wrap.querySelector("#infOwnerFooterBtn").onclick = () => {
+        const k = prompt("Clave de dueño:");
+        if (k !== KEY) return alert("Clave incorrecta.");
+        const panel = document.getElementById("infOwnerPro");
+        if (panel) {
+          panel.classList.remove("inf-below-hidden");
+          panel.style.display = "block";
+          panel.scrollIntoView({ behavior: "smooth" });
+        } else {
+          alert("Panel listo. Recarga o revisa solicitudes en Zona VIP.");
+        }
+      };
+    }
+  };
+
+  new MutationObserver(syncButtonsAndFooter).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(syncButtonsAndFooter, 200);
+  setTimeout(syncButtonsAndFooter, 800);
+})();
+</script>
 </body></html>
