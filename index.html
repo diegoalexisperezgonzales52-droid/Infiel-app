@@ -435,9 +435,27 @@ $("#saveApi").onclick=()=>{
 $("#rstApi").onclick=()=>{ localStorage.removeItem(K_A); localStorage.removeItem(K_VIP_CODE); localStorage.removeItem(K_VIP_PRICE); syncA(); ping(); };
 
 async function ping(){
-  const p=$("#pill"); p.className="pill"; $("#pingTxt").textContent="Despertando..."; const t0=performance.now();
-  try{ const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000); const r=await fetch(api()+"/health",{signal:c.signal,cache:"no-store"}); clearTimeout(tm); $("#lat").textContent=Math.round(performance.now()-t0)+" ms"; p.className=r.ok?"pill ok":"pill err"; $("#pingTxt").textContent=r.ok?"API + DB Online":"HTTP "+r.status; }
-  catch{ $("#lat").textContent="timeout"; p.className="pill err"; $("#pingTxt").textContent="Offline"; }
+  const pill = document.querySelector("#pill");
+  const txt = document.querySelector("#pingTxt");
+  const lat = document.querySelector("#lat");
+  if (pill) pill.className = "pill";
+  if (txt) txt.textContent = "Despertando...";
+  const t0 = performance.now();
+  const ctrl = new AbortController();
+  const tm = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const base = (typeof api === "function" ? api() : "https://infiel-api.onrender.com").replace(/\/$/, "");
+    const r = await fetch(`${base}/health`, { signal: ctrl.signal, cache: "no-store" });
+    if (lat) lat.textContent = Math.round(performance.now() - t0) + " ms";
+    if (pill) pill.className = r.ok ? "pill ok" : "pill err";
+    if (txt) txt.textContent = r.ok ? "API + DB Online" : "HTTP " + r.status;
+  } catch {
+    if (lat) lat.textContent = "timeout";
+    if (pill) pill.className = "pill err";
+    if (txt) txt.textContent = "Offline";
+  } finally {
+    clearTimeout(tm);
+  }
 }
 $("#pill").onclick=ping; ping();
 
@@ -539,4 +557,16 @@ async function checkApiWithTimeout(baseUrl, ms = 6000) {
   }
 }
 
-</script></body></html>
+</script>
+<script>
+setTimeout(() => {
+  const txt = document.querySelector("#pingTxt");
+  const pill = document.querySelector("#pill");
+  if (txt && /verificando|despertando/i.test(txt.textContent.trim())) {
+    txt.textContent = "Offline";
+    if (pill) pill.className = "pill err";
+  }
+}, 9000);
+</script>
+
+</body></html>
