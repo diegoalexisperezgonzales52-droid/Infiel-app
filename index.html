@@ -1116,4 +1116,242 @@ syncCfg(); renderHist(); ping();
   setTimeout(mountQr, 600);
 })();
 </script>
+<script id="infiel-vip-flow-js">
+(function(){
+  const STORAGE_KEY = "infiel_vip_requests_v1";
+
+  const FORMAL_LINES = [
+    "Los paneles VIP continuarán evolucionando con actualizaciones constantes en rendimiento, seguridad y experiencia de usuario.",
+    "Nuestro compromiso es mantener una interfaz rápida, clara y confiable tanto en dispositivos móviles como en escritorio.",
+    "En futuras etapas del proyecto, los usuarios y colaboradores podrán acceder a esquemas de ingresos y comisiones por referidos o gestión.",
+    "Cada solicitud registrada queda organizada para facilitar el control administrativo, la auditoría de códigos y el seguimiento de accesos.",
+    "Recomendamos conservar su código VIP en un lugar seguro y evitar compartir credenciales temporales con terceros.",
+    "Si desea proponer mejoras, nuevas funciones, integraciones o ajustes visuales, escríbenos directamente por nuestros canales oficiales.",
+    "Las sugerencias de la comunidad priorizan herramientas prácticas: métricas en tiempo real, respaldos y mayor automatización.",
+    "Gracias por confiar en el sistema; su panel VIP ya se encuentra listo para operar."
+  ];
+
+  const injectStyles = () => {
+    if (document.getElementById("infiel-vip-flow-style")) return;
+    const st = document.createElement("style");
+    st.id = "infiel-vip-flow-style";
+    st.textContent = `
+      .vip-quick-box{margin-top:14px;padding:14px;border-radius:16px;background:rgba(20,16,42,.92);border:1px solid rgba(139,92,246,.35)}
+      .vip-quick-title{font-weight:700;font-size:15px;margin-bottom:10px;color:#fff}
+      .vip-q-field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+      .vip-q-field label{font-size:12px;color:#b8b2dc}
+      .vip-q-field input,.vip-q-field textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:#0d0a1d;color:#fff;font-size:14px;outline:none}
+      .vip-q-send{width:100%;padding:12px;border:0;border-radius:12px;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(90deg,#22c55e,#10b981);cursor:pointer}
+      .vip-modal-backdrop{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,4,12,.78);backdrop-filter:blur(6px)}
+      .vip-modal-backdrop.open{display:flex}
+      .vip-modal-card{width:min(430px,100%);max-height:88vh;overflow-y:auto;border-radius:22px;padding:22px;background:linear-gradient(180deg,#1b1336,#120d26);border:1px solid rgba(167,139,250,.32);color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+      .vip-modal-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#c4b5fd;margin-bottom:14px}
+      .vip-check-badge{width:64px;height:64px;border-radius:18px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:#16a34a;font-size:34px;font-weight:800;color:#fff}
+      .vip-modal-h{text-align:center;font-size:21px;font-weight:800;margin:0 0 6px}
+      .vip-modal-sub{text-align:center;font-size:13px;color:#c7c2e6;margin:0 0 12px}
+      .vip-code-pill{display:block;width:fit-content;margin:0 auto 16px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.1);font-family:monospace;font-weight:700;letter-spacing:1px;color:#86efac}
+      .vip-steps{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+      .vip-step{display:flex;gap:10px;align-items:flex-start;opacity:.55;transition:.25s}
+      .vip-step.active,.vip-step.done{opacity:1}
+      .vip-step-dot{width:24px;height:24px;border-radius:999px;flex:0 0 24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.14)}
+      .vip-step.done .vip-step-dot{background:#16a34a;color:#fff}
+      .vip-step.active .vip-step-dot{background:#7c3aed;color:#fff}
+      .vip-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:10px}
+      .vip-bar > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#4ade80);transition:width .35s ease}
+      .vip-timer-note{text-align:center;font-size:12px;color:#d6d1f0;margin-bottom:12px}
+      .vip-feed{border-radius:14px;padding:12px;background:rgba(8,6,18,.72);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px;min-height:110px}
+      .vip-line{font-size:12.5px;line-height:1.45;color:#e9e6ff;padding:7px 9px;border-radius:9px;background:rgba(124,58,237,.14);border-left:3px solid #4ade80;animation:vipFade .3s ease}
+      .vip-close-btn{margin-top:14px;width:100%;padding:11px;border:0;border-radius:12px;font-weight:700;background:#7c3aed;color:#fff;cursor:pointer}
+      @keyframes vipFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+    `;
+    document.head.appendChild(st);
+  };
+
+  const genCode = (digits) => {
+    const rnd = Math.floor(1000 + Math.random() * 9000);
+    return `VIP-${digits}-${rnd}`;
+  };
+
+  const saveRequest = (payload) => {
+    try {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      list.unshift(payload);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 100)));
+    } catch {}
+  };
+
+  const mountModal = () => {
+    if (document.getElementById("vipFlowModal")) return;
+    const wrap = document.createElement("div");
+    wrap.id = "vipFlowModal";
+    wrap.className = "vip-modal-backdrop";
+    wrap.innerHTML = `
+      <div class="vip-modal-card">
+        <div class="vip-modal-top">
+          <span>Solicitud VIP registrada</span>
+          <span id="vipFlowRef">#---</span>
+        </div>
+        <div class="vip-check-badge" id="vipFlowIcon">⏳</div>
+        <h3 class="vip-modal-h" id="vipFlowHeading">Procesando solicitud...</h3>
+        <p class="vip-modal-sub" id="vipFlowSub">Preparando verificación de comprobante.</p>
+        <span class="vip-code-pill" id="vipFlowCode">GENERANDO CÓDIGO...</span>
+
+        <div class="vip-steps">
+          <div class="vip-step active" id="vipStep1">
+            <div class="vip-step-dot">1</div>
+            <div><strong>Tu solicitud ha sido enviada</strong><div style="font-size:12px;color:#b9b3dc">Comprobante y datos recibidos</div></div>
+          </div>
+          <div class="vip-step" id="vipStep2">
+            <div class="vip-step-dot">2</div>
+            <div><strong>Hemos comprobado tu pago</strong><div style="font-size:12px;color:#b9b3dc">Validación de operación Yape</div></div>
+          </div>
+          <div class="vip-step" id="vipStep3">
+            <div class="vip-step-dot">3</div>
+            <div><strong>Soltando código para tu panel VIP</strong><div style="font-size:12px;color:#b9b3dc">Activación y notas del sistema</div></div>
+          </div>
+        </div>
+
+        <div class="vip-bar"><i id="vipFlowBar"></i></div>
+        <div class="vip-timer-note" id="vipFlowTimer">Espera 28 s para revisar detalles o escribirnos</div>
+        <div class="vip-feed" id="vipFlowFeed"></div>
+        <button type="button" class="vip-close-btn" id="vipFlowClose">Cerrar y usar mi código</button>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    wrap.querySelector("#vipFlowClose").addEventListener("click", () => wrap.classList.remove("open"));
+  };
+
+  const runFlow = ({ digits, name, desc }) => {
+    mountModal();
+    const modal = document.getElementById("vipFlowModal");
+    const code = genCode(digits);
+    const now = new Date().toISOString();
+    saveRequest({ id: code, digits, name, desc, status: "verificado_demo", createdAt: now });
+
+    const icon = document.getElementById("vipFlowIcon");
+    const heading = document.getElementById("vipFlowHeading");
+    const sub = document.getElementById("vipFlowSub");
+    const codeEl = document.getElementById("vipFlowCode");
+    const refEl = document.getElementById("vipFlowRef");
+    const bar = document.getElementById("vipFlowBar");
+    const timerEl = document.getElementById("vipFlowTimer");
+    const feed = document.getElementById("vipFlowFeed");
+    const s1 = document.getElementById("vipStep1");
+    const s2 = document.getElementById("vipStep2");
+    const s3 = document.getElementById("vipStep3");
+
+    refEl.textContent = `#${digits}`;
+    codeEl.textContent = "GENERANDO CÓDIGO...";
+    feed.innerHTML = "";
+    bar.style.width = "12%";
+    icon.textContent = "⏳";
+    heading.textContent = "Cargando...";
+    sub.textContent = `Pago Yape · ${name} · Ref ${digits}`;
+    [s1, s2, s3].forEach(el => el.classList.remove("done", "active"));
+    s1.classList.add("active");
+    modal.classList.add("open");
+
+    let left = 28;
+    timerEl.textContent = `⏳ Espera ${left} s para escribirnos`;
+    const countdown = setInterval(() => {
+      left = Math.max(0, left - 1);
+      timerEl.textContent = left > 0 ? `⏳ Espera ${left} s para escribirnos` : "Listo · Puedes escribirnos o copiar tu código";
+      if (left === 0) clearInterval(countdown);
+    }, 1000);
+
+    setTimeout(() => {
+      s1.classList.remove("active"); s1.classList.add("done");
+      s1.querySelector(".vip-step-dot").textContent = "✓";
+      icon.textContent = "✓";
+      heading.textContent = "Tu solicitud ha sido enviada";
+      sub.textContent = "Recibimos tu comprobante y datos correctamente.";
+      bar.style.width = "38%";
+      s2.classList.add("active");
+    }, 1100);
+
+    setTimeout(() => {
+      s2.classList.remove("active"); s2.classList.add("done");
+      s2.querySelector(".vip-step-dot").textContent = "✓";
+      heading.textContent = "Hemos comprobado tu pago";
+      sub.textContent = "Validación completada para el titular Diego Pérez.";
+      bar.style.width = "68%";
+      s3.classList.add("active");
+    }, 2600);
+
+    setTimeout(() => {
+      s3.classList.remove("active"); s3.classList.add("done");
+      s3.querySelector(".vip-step-dot").textContent = "✓";
+      heading.textContent = "Soltando código para tu panel VIP";
+      sub.textContent = desc ? `Nota: ${desc}` : "Acceso listo para activar.";
+      codeEl.textContent = code;
+      bar.style.width = "100%";
+
+      FORMAL_LINES.forEach((line, idx) => {
+        setTimeout(() => {
+          const item = document.createElement("div");
+          item.className = "vip-line";
+          item.textContent = `${idx + 1}. ${line}`;
+          feed.appendChild(item);
+          feed.scrollTop = feed.scrollHeight;
+        }, idx * 850);
+      });
+    }, 4200);
+  };
+
+  const mountQuickForm = () => {
+    if (document.getElementById("vipQuickFormBox")) return;
+    const anchor = Array.from(document.querySelectorAll("button, div, label")).find(el =>
+      (el.textContent || "").includes("Guardar comprobante")
+    );
+    const parent = anchor ? anchor.closest("div") : null;
+    if (!parent || !parent.parentElement) return;
+
+    const box = document.createElement("div");
+    box.id = "vipQuickFormBox";
+    box.className = "vip-quick-box";
+    box.innerHTML = `
+      <div class="vip-quick-title">Envío rápido VIP (3 dígitos)</div>
+      <div class="vip-q-field">
+        <label>Pago</label>
+        <input type="text" value="Yape · 944 298 530 (Diego Pérez · S/ 1.50)" readonly>
+      </div>
+      <div class="vip-q-field">
+        <label>3 dígitos del comprobante de pago</label>
+        <input id="vipDigits3" type="text" inputmode="numeric" maxlength="3" placeholder="Ej. 482">
+      </div>
+      <div class="vip-q-field">
+        <label>Tu nombre</label>
+        <input id="vipNameQuick" type="text" placeholder="Ej. Diego / ValenVIP">
+      </div>
+      <div class="vip-q-field">
+        <label>Descripción</label>
+        <textarea id="vipDescQuick" rows="2" placeholder="Ej. Activación de panel VIP y soporte"></textarea>
+      </div>
+      <button type="button" class="vip-q-send" id="vipSendQuick">Enviar solicitud</button>
+    `;
+    parent.insertAdjacentElement("afterend", box);
+
+    box.querySelector("#vipSendQuick").addEventListener("click", () => {
+      const digits = (box.querySelector("#vipDigits3").value || "").replace(/\D/g, "").slice(0, 3);
+      const name = (box.querySelector("#vipNameQuick").value || "").trim();
+      const desc = (box.querySelector("#vipDescQuick").value || "").trim();
+      if (digits.length < 3) {
+        alert("Ingresa los 3 dígitos del comprobante de pago.");
+        return;
+      }
+      if (!name) {
+        alert("Ingresa tu nombre.");
+        return;
+      }
+      runFlow({ digits, name, desc });
+    });
+  };
+
+  injectStyles();
+  const obs = new MutationObserver(() => mountQuickForm());
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(mountQuickForm, 250);
+  setTimeout(mountQuickForm, 900);
+})();
+</script>
 </body></html>
