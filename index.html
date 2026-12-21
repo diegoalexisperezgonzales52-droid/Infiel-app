@@ -1503,4 +1503,188 @@ syncCfg(); renderHist(); ping();
   setTimeout(tagCards, 250);
 })();
 </script>
+<style id="infiel-vip-clean-box-css">
+  .inf-vip-clean {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 16px;
+    background: linear-gradient(155deg, rgba(88, 28, 135, 0.35), rgba(190, 24, 93, 0.25));
+    border: 1.5px solid rgba(244, 114, 182, 0.55);
+    color: #fff;
+  }
+  .inf-vip-clean h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fbcfe8;
+  }
+  .inf-vip-clean ul {
+    margin: 6px 0 10px 18px;
+    padding: 0;
+    font-size: 12.5px;
+    color: #f5d0fe;
+  }
+  .inf-vip-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .inf-vip-row input, .inf-fb-box textarea, .inf-fb-box input {
+    flex: 1;
+    min-width: 150px;
+    padding: 9px 11px;
+    border-radius: 11px;
+    border: 1px solid rgba(244, 114, 182, 0.55);
+    background: rgba(15, 7, 32, 0.9);
+    color: #fff;
+  }
+  .inf-vip-btn {
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 11px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(90deg, #ec4899, #8b5cf6);
+  }
+  .inf-fb-box {
+    margin-top: 12px;
+    padding: 13px;
+    border-radius: 15px;
+    background: rgba(17, 12, 36, 0.9);
+    border: 1px solid rgba(34, 211, 238, 0.45);
+  }
+  .inf-opt-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .inf-opt-pill {
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #a7f3d0;
+    font-weight: 700;
+  }
+  .inf-fb-item {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 12px;
+  }
+</style>
+<script id="infiel-vip-clean-box-js">
+(function(){
+  const K_FB = "infiel_feedback_v1";
+  const K_OPTS = "infiel_owner_options_v1";
+  const readJ = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; } };
+  const writeJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  const mountCleanVip = () => {
+    const card = Array.from(document.querySelectorAll("div,section,article")).find(el => {
+      const t = el.textContent || "";
+      return t.includes("YAPE ACTIVO") && t.includes("944 298 530");
+    });
+    if (!card) return;
+
+    // Ocultar bloques viejos de Referencia / DAPG-VIP / Beneficios largos
+    const hidePhrases = [
+      "referencia", "código vip", "codigo vip", "desbloquear vip",
+      "guardar comprobante", "¿qué incluye el vip permanente",
+      "tu whatsapp / número", "nombre para tu página", "enviar solicitud vip al panel"
+    ];
+    card.querySelectorAll("div,label,button,hr,p").forEach(el => {
+      if (el.closest("#infVipCleanBox") || el.closest("#infFeedbackBox") || el.closest("#vipQuickFormBox")) return;
+      if (el.querySelector && (el.querySelector("canvas") || el.querySelector("img"))) return;
+      const txt = (el.textContent || "").trim().toLowerCase();
+      if (!txt || txt.length > 260) return;
+      if (hidePhrases.some(k => txt.startsWith(k) || txt === k) && el !== card && !el.contains(card)) {
+        el.style.display = "none";
+      }
+    });
+
+    if (!document.getElementById("infVipCleanBox")) {
+      const box = document.createElement("div");
+      box.id = "infVipCleanBox";
+      box.className = "inf-vip-clean";
+      box.innerHTML = `
+        <h4>🔑 Inicia aquí con tu código VIP y sus funciones</h4>
+        <ul>
+          <li>Consultar el estado de tus casos enviados.</li>
+          <li>Ver la respuesta de revisión de infidelidad.</li>
+          <li>Acceder a las opciones habilitadas para tu cuenta.</li>
+        </ul>
+        <div class="inf-vip-row">
+          <input id="infVipCodeInput" placeholder="Pega tu código VIP (ej. VIP-482-1234)">
+          <button type="button" class="inf-vip-btn" id="infVipEnterBtn">Entrar VIP</button>
+        </div>
+        <div id="infVipStatus" style="font-size:12px;color:#86efac"></div>
+      `;
+      card.appendChild(box);
+      box.querySelector("#infVipEnterBtn").addEventListener("click", () => {
+        const code = (box.querySelector("#infVipCodeInput").value || "").trim();
+        if (!code) return alert("Ingresa tu código VIP.");
+        localStorage.setItem("infiel_vip_active_code", code);
+        box.querySelector("#infVipStatus").textContent = "Acceso VIP activo: " + code + " · Funciones listas.";
+      });
+    }
+
+    if (!document.getElementById("infFeedbackBox")) {
+      const fb = document.createElement("div");
+      fb.id = "infFeedbackBox";
+      fb.className = "inf-fb-box";
+      const renderFb = () => {
+        const items = readJ(K_FB, []);
+        const opts = readJ(K_OPTS, ["Historial de casos", "Alerta de respuesta"]);
+        fb.innerHTML = `
+          <div style="font-weight:800;color:#67e8f9;margin-bottom:6px">💬 Quejas, mejoras y más opciones</div>
+          <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px">¿Falta algo? Escribe "mejora esto", "queremos más opciones" o tu queja.</div>
+          <textarea id="infFbText" rows="2" placeholder="Ej. Mejora esto: queremos más opciones para revisar casos..."></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="inf-vip-btn" id="infFbSend">Enviar queja o mejora</button>
+            <button type="button" class="inf-vip-btn" id="infOwnerAddOptBtn" style="background:linear-gradient(90deg,#06b6d4,#10b981)">Dueño: poner opción</button>
+          </div>
+          <div class="inf-opt-pills" id="infOptList">
+            ${opts.map(o => `<span class="inf-opt-pill">✦ ${o}</span>`).join("")}
+          </div>
+          <div id="infFbList">
+            ${items.slice(0, 6).map(it => `<div class="inf-fb-item"><b>${it.text}</b><div style="color:#93c5fd;margin-top:2px">Respuesta del dueño: ${it.reply || "Pendiente"}</div></div>`).join("")}
+          </div>
+        `;
+        fb.querySelector("#infFbSend").onclick = () => {
+          const t = (fb.querySelector("#infFbText").value || "").trim();
+          if (!t) return alert("Escribe tu queja o sugerencia.");
+          const list = readJ(K_FB, []);
+          list.unshift({ text: t, reply: "Recibido", ts: Date.now() });
+          writeJ(K_FB, list);
+          renderFb();
+        };
+        fb.querySelector("#infOwnerAddOptBtn").onclick = () => {
+          const key = prompt("Clave de dueño:");
+          if (key !== (window.INF_CFG?.key || "infiel60660983.")) return alert("Clave incorrecta.");
+          const newOpt = (prompt("Nombre de la nueva opción para los usuarios:") || "").trim();
+          if (!newOpt) return;
+          const opts = readJ(K_OPTS, []);
+          opts.push(newOpt);
+          writeJ(K_OPTS, opts);
+          const reply = (prompt("Respuesta corta para la última queja (opcional):") || "").trim();
+          const list = readJ(K_FB, []);
+          if (reply && list[0]) { list[0].reply = reply; writeJ(K_FB, list); }
+          renderFb();
+        };
+      };
+      renderFb();
+      card.appendChild(fb);
+    }
+  };
+
+  new MutationObserver(mountCleanVip).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(mountCleanVip, 250);
+})();
+</script>
 </body></html>
