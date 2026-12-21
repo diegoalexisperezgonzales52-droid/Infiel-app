@@ -44,8 +44,44 @@
   .stat{display:flex;flex-direction:column;gap:4px}
 </style>
 
+
+<style id="infiel-vip-patch">
+  .hearts-bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .wrap{position:relative;z-index:1}
+  .heart{position:absolute;bottom:-40px;font-size:20px;opacity:.45;animation:floatHeart linear infinite}
+  @keyframes floatHeart{
+    0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:0}
+    15%{opacity:.55}
+    50%{transform:translateY(-52vh) translateX(18px) rotate(12deg);opacity:.45}
+    100%{transform:translateY(-110vh) translateX(-16px) rotate(-14deg);opacity:0}
+  }
+  .vip-hero{
+    margin:10px 0 12px;padding:13px;border-radius:15px;
+    border:1px solid rgba(236,72,153,.55);
+    background:linear-gradient(135deg,rgba(236,72,153,.22),rgba(124,92,255,.22));
+    display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap
+  }
+  .vip-hero strong{font-size:15px;display:block}
+  .vip-hero small{color:#e6e2ff}
+  .contact-box{
+    margin-top:12px;padding:12px;border-radius:14px;
+    background:#0c0a1b;border:1px solid #2e2854;font-size:12px;line-height:1.55
+  }
+</style>
+
 </head>
 <body>
+
+<div class="hearts-bg" aria-hidden="true">
+  <span class="heart" style="left:6%;animation-duration:9s;animation-delay:0s">💔</span>
+  <span class="heart" style="left:16%;animation-duration:11s;animation-delay:2s">❤️</span>
+  <span class="heart" style="left:28%;animation-duration:8.5s;animation-delay:4s">🖤</span>
+  <span class="heart" style="left:44%;animation-duration:12s;animation-delay:1s">💔</span>
+  <span class="heart" style="left:62%;animation-duration:10s;animation-delay:3s">💜</span>
+  <span class="heart" style="left:76%;animation-duration:9.5s;animation-delay:5s">💔</span>
+  <span class="heart" style="left:89%;animation-duration:11.5s;animation-delay:2.5s">❤️</span>
+</div>
+
 <div class="wrap"><main class="panel">
   <div class="top">
     <span class="badge">INFIEL // VIP + COMMAND</span>
@@ -60,7 +96,16 @@
     <button class="tab" data-t="his" type="button">Historial (<span id="hCnt">0</span>)</button>
     <button class="tab" data-t="cfg" type="button">Ajustes</button>
   </nav>
-  <section class="stats">
+  
+<div class="vip-hero">
+  <div>
+    <strong>🔥 VIP PERMANENTE — SOLO S/ 1.50</strong>
+    <small>Yape 944 298 530 (Diego Pérez) · Desbloquea funciones extra al instante</small>
+  </div>
+  <button id="goVipBtn" class="btn" type="button">Acceder a VIP</button>
+</div>
+
+<section class="stats">
     <div class="stat"><small>DB</small><strong>Neon PG</strong></div>
     <div class="stat"><small>Latencia</small><strong id="lat">--</strong></div>
     <div class="stat"><small>Local</small><strong id="localCnt">0</strong></div>
@@ -137,6 +182,17 @@
   </section>
 
   <section id="v-cfg" class="view">
+
+<div id="cfgLockBox" class="item" style="margin-bottom:10px">
+  <strong>Ajustes protegidos (solo dueño)</strong>
+  <p style="margin:6px 0;color:var(--mut);font-size:12px">Los demás usuarios solo ven su perfil normal. Ingresa tu código para editar API, token y cobros.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <input id="ownerCodeInp" type="password" placeholder="Código dueño" style="flex:1;min-width:160px" />
+    <button id="ownerUnlockBtn" class="btn" type="button">Abrir Ajustes</button>
+  </div>
+</div>
+<div id="cfgPrivateArea" style="display:none">
+
     <label>URL API</label><input id="apiInp" />
     <label>Token Admin (Bearer)</label><input id="tokInp" type="password" />
     <div class="grid2">
@@ -147,10 +203,18 @@
       <button id="saveCfg" class="btn" type="button">Guardar</button>
       <button id="rstApi" class="btn sec" type="button">Restaurar</button>
     </div>
+  </div>
   </section>
 
   <div id="box" class="msg"></div>
-  <div class="foot"><span>© DAPGXX</span><a href="https://infiel-api.onrender.com/panel" target="_blank" rel="noopener">Abrir /panel →</a></div>
+  
+<div class="contact-box">
+  <div><strong>Titular Yape:</strong> Diego Pérez · <strong>Yape:</strong> 944 298 530</div>
+  <div><strong>WhatsApp:</strong> +51 917 472 618 · <strong>Correo:</strong> diegoalexisperezgonzales52@gmail.com</div>
+  <div style="color:var(--acc2);margin-top:4px">¿Quieres mejoras? Podemos agregar algo al instante — solo háblanos al +51 917 472 618.</div>
+</div>
+
+<div class="foot"><span>© DAPGXX</span><a href="https://infiel-api.onrender.com/panel" target="_blank" rel="noopener">Abrir /panel →</a></div>
 </main></div>
 <script>
 const DEF = "https://infiel-api.onrender.com";
@@ -310,6 +374,58 @@ syncCfg(); renderHist(); ping();
     };
   }
   setTimeout(drawQr, 200);
+})();
+</script>
+
+
+<script id="infiel-vip-js">
+(function(){
+  const OWNER_CODE = "DAPG-ADMIN"; // Cambia aquí tu clave privada si quieres
+  const goVip = document.getElementById("goVipBtn");
+  if (goVip) goVip.onclick = () => {
+    const t = document.querySelector('.tab[data-t="vip"]');
+    if (t) t.click();
+  };
+
+  // Forzar plan VIP Permanente a S/ 1.50 y Yape oficial
+  document.querySelectorAll(".plan-card").forEach((el, idx) => {
+    if (idx === 0) {
+      el.dataset.plan = "VIP Permanente";
+      el.dataset.pen = "1.50";
+      el.innerHTML = '<strong>VIP Permanente</strong><div>S/ 1.50</div>';
+    }
+  });
+
+  const unlockBtn = document.getElementById("ownerUnlockBtn");
+  const codeInp = document.getElementById("ownerCodeInp");
+  const privArea = document.getElementById("cfgPrivateArea");
+  const lockBox = document.getElementById("cfgLockBox");
+  if (unlockBtn && codeInp && privArea && lockBox) {
+    unlockBtn.onclick = () => {
+      if ((codeInp.value || "").trim() === OWNER_CODE) {
+        privArea.style.display = "block";
+        lockBox.style.display = "none";
+        const b = document.getElementById("box");
+        if (b) { b.className = "msg ok"; b.textContent = "Ajustes desbloqueados."; }
+      } else {
+        const b = document.getElementById("box");
+        if (b) { b.className = "msg err"; b.textContent = "Código incorrecto. Perfil normal activo."; }
+      }
+    };
+  }
+
+  const payVal = document.getElementById("payValue");
+  const payNote = document.getElementById("payNote");
+  const payBadge = document.getElementById("payBadge");
+  const syncVip = () => {
+    if (payBadge) payBadge.textContent = "YAPE / MULTI-PAGO";
+    if (payVal) payVal.textContent = "944 298 530";
+    if (payNote) payNote.textContent = "Diego Pérez · VIP Permanente S/ 1.50 · WA +51 917 472 618";
+  };
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".pay-card, .plan-card, #goVipBtn")) setTimeout(syncVip, 20);
+  });
+  setTimeout(syncVip, 150);
 })();
 </script>
 
