@@ -2427,4 +2427,50 @@ syncCfg(); renderHist(); ping();
   setTimeout(hideEverythingBelow, 900);
 })();
 </script>
+<script id="infiel-couple-phone-js">
+(function(){
+  const addPhoneField = () => {
+    const shell = document.getElementById("infCleanLanding");
+    const fields = shell && shell.querySelector(".inf-landing-fields");
+    if (!fields) return;
+
+    if (!document.getElementById("infCouplePhone")) {
+      const ageInput = document.getElementById("infCoupleAge");
+      const phoneInput = document.createElement("input");
+      phoneInput.id = "infCouplePhone";
+      phoneInput.type = "tel";
+      phoneInput.inputMode = "tel";
+      phoneInput.placeholder = "Número de teléfono de tu pareja (ej. 944 298 530)";
+      if (ageInput && ageInput.nextSibling) {
+        fields.insertBefore(phoneInput, ageInput.nextSibling);
+      } else {
+        fields.appendChild(phoneInput);
+      }
+    }
+
+    const btn = document.getElementById("infAnalyzeBtn");
+    if (btn && !btn.dataset.phoneSynced) {
+      btn.dataset.phoneSynced = "1";
+      btn.addEventListener("click", () => {
+        const name = (document.getElementById("infCoupleName")?.value || "").trim();
+        const phone = (document.getElementById("infCouplePhone")?.value || "").trim();
+        if (!name) return;
+        setTimeout(() => {
+          try {
+            const list = JSON.parse(localStorage.getItem("infiel_cases_queue_v2") || "[]");
+            if (list[0] && list[0].partnerName === name) {
+              list[0].phone = phone;
+              localStorage.setItem("infiel_cases_queue_v2", JSON.stringify(list));
+            }
+          } catch {}
+        }, 60);
+      }, true);
+    }
+  };
+
+  new MutationObserver(addPhoneField).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(addPhoneField, 150);
+  setTimeout(addPhoneField, 700);
+})();
+</script>
 </body></html>
