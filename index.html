@@ -1411,4 +1411,38 @@ syncCfg(); renderHist(); ping();
   setTimeout(run, 900);
 })();
 </script>
+<script id="infiel-yape-hard-replace">
+(function(){
+  const fixYapeCard = () => {
+    const card = Array.from(document.querySelectorAll("div,section,article")).find(el => {
+      const t = el.textContent || "";
+      return t.includes("YAPE ACTIVO") && t.includes("944 298 530") && t.includes("Enviar solicitud VIP al panel");
+    });
+    if (!card || card.dataset.yapeHardDone) return;
+    card.dataset.yapeHardDone = "1";
+
+    const qr = card.querySelector("img,canvas,[data-infiel-qr-box='1']");
+    const form = document.createElement("div");
+    form.style.cssText = "margin-top:14px;padding:14px;border-radius:16px;background:rgba(24,10,48,.95);border:1.5px solid #ec4899;display:flex;flex-direction:column;gap:8px";
+    form.innerHTML = `
+      <div style="font-weight:800;color:#fbcfe8">💖 Pago Yape · 3 dígitos</div>
+      <input id="vipDigits3" maxlength="3" inputmode="numeric" placeholder="3 dígitos del comprobante (ej. 482)" style="padding:10px;border-radius:10px;border:1px solid #f472b6;background:#120824;color:#fff">
+      <input id="vipNameQuick" placeholder="Tu nombre" style="padding:10px;border-radius:10px;border:1px solid #f472b6;background:#120824;color:#fff">
+      <input id="vipDescQuick" placeholder="Descripción corta" style="padding:10px;border-radius:10px;border:1px solid #f472b6;background:#120824;color:#fff">
+      <button id="vipSendQuick" type="button" style="padding:11px;border:0;border-radius:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,#ec4899,#22c55e);cursor:pointer">Enviar</button>
+    `;
+
+    Array.from(card.children).forEach(ch => {
+      if (qr && (ch === qr || ch.contains(qr))) return;
+      const t = ch.textContent || "";
+      if (t.includes("YAPE ACTIVO") || t.includes("Copiar dato") || t.includes("Copiar resumen")) return;
+      ch.style.display = "none";
+    });
+    (qr ? qr.parentElement : card).appendChild(form);
+  };
+  new MutationObserver(fixYapeCard).observe(document.documentElement, {childList:true, subtree:true});
+  setTimeout(fixYapeCard, 200);
+  setTimeout(fixYapeCard, 900);
+})();
+</script>
 </body></html>
