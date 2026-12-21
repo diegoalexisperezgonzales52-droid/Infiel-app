@@ -117,6 +117,8 @@
       <section id="v-cfg" class="view">
         <label for="apiInp">URL de API</label>
         <input id="apiInp" placeholder="https://infiel-api.onrender.com" />
+        <label for="tokInp">Token Admin (Bearer / Auth)</label>
+        <input id="tokInp" type="password" placeholder="Pega token si GET /api/casos da 401" />
         <div class="actions">
           <button id="saveCfg" class="btn" type="button">Guardar ajustes</button>
           <button id="rstApi" class="btn sec" type="button">Restaurar infiel-api</button>
@@ -127,7 +129,7 @@
 
       <div class="foot">
         <span>© Diego Pérez · Yape 944298530</span>
-        <a id="panelA" href="https://infiel-app.onrender.com/panel" target="_blank" rel="noopener">Abrir /panel →</a>
+        <a id="panelA" href="https://infiel-api.onrender.com/panel" target="_blank" rel="noopener">Abrir /panel →</a>
       </div>
     </main>
   </div>
@@ -137,6 +139,7 @@
     const K_A = "infiel_a";
     const K_H = "infiel_h";
     const K_VIP_CODE = "infiel_vip_code";
+    const K_T = "infiel_admin_token";
     const $ = (s) => document.querySelector(s);
     const $$ = (s) => [...document.querySelectorAll(s)];
 
@@ -151,7 +154,15 @@
     function syncApiLabel() {
       const base = api();
       if ($("#apiInp")) $("#apiInp").value = base;
+      if ($("#tokInp")) $("#tokInp").value = localStorage.getItem(K_T) || "";
       if ($("#apiLbl")) $("#apiLbl").textContent = base.replace(/^https?:\/\//, "").replace(".onrender.com", "");
+    }
+
+    function authHeaders(extra = {}) {
+      const t = (localStorage.getItem(K_T) || "").trim();
+      const h = { ...extra };
+      if (t) h["Authorization"] = t.startsWith("Bearer ") ? t : ("Bearer " + t);
+      return h;
     }
 
     function alertBox(type, text) {
@@ -185,10 +196,13 @@
 
     $("#saveCfg").onclick = () => {
       const base = normalizeApi($("#apiInp").value);
+      const tok = ($("#tokInp")?.value || "").trim();
       if (base === DEF) localStorage.removeItem(K_A);
       else localStorage.setItem(K_A, base);
+      if (tok) localStorage.setItem(K_T, tok);
+      else localStorage.removeItem(K_T);
       syncApiLabel();
-      alertBox("ok", "API configurada en " + base);
+      alertBox("ok", "Ajustes guardados.");
       ping();
     };
 
@@ -302,7 +316,7 @@
       const base = api();
       box.innerHTML = `<div class="item">Cargando...</div>`;
       try {
-        const r = await fetch(`${base}/api/casos`, { cache: "no-store" });
+        const r = await fetch(`${base}/api/casos`, { cache: "no-store", headers: authHeaders() });
         const data = await r.json().catch(() => ({}));
         if (!r.ok) {
           box.innerHTML = `<div class="item">HTTP ${r.status} al consultar /api/casos.</div>`;
