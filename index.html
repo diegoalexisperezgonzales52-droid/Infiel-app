@@ -2,574 +2,324 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#07080f" />
-  <title>INFIEL // VIP & Command Center — Diego Pérez</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>INFIEL // VIP + COMMAND</title>
   <style>
-    :root{--bg:#06070d;--surface:rgba(15,19,34,.88);--surface-2:rgba(8,11,20,.96);--border:rgba(148,163,184,.18);--text:#f8fafc;--muted:#94a3b8;--violet:#8b5cf6;--indigo:#6366f1;--cyan:#22d3ee;--gold:#fbbf24;--ok:#10b981;--warn:#f59e0b;--err:#ef4444;--r:20px}
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;overflow-x:hidden}
-    .fx{position:fixed;inset:0;pointer-events:none;background:radial-gradient(720px circle at 15% 10%,rgba(139,92,246,.24),transparent 55%),radial-gradient(600px circle at 88% 18%,rgba(251,191,36,.12),transparent 55%),var(--bg)}
-    .wm{position:fixed;inset:-30%;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);gap:68px;transform:rotate(-24deg);opacity:.05;user-select:none}
-    .wm span{font-size:26px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;text-align:center;white-space:nowrap}
-    .wrap{position:relative;z-index:1;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px 12px 34px}
-    .card{width:100%;max-width:780px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px 16px;backdrop-filter:blur(16px);box-shadow:0 28px 80px rgba(0,0,0,.64)}
-    .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-    .badge{font-size:12px;font-weight:800;letter-spacing:.06em;color:#fde68a;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.38);padding:5px 11px;border-radius:999px}
-    .pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);padding:5px 11px;border-radius:999px;cursor:pointer}
-    .dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
-    .pill.ok .dot{background:var(--ok)}.pill.err .dot{background:var(--err)}
-    h1{margin:0 0 4px;font-size:clamp(22px,5vw,30px);background:linear-gradient(90deg,#fff,#fde68a,#67e8f9);-webkit-background-clip:text;color:transparent}
-    .sub{margin:0 0 12px;font-size:13px;color:var(--muted)}
-    .cmd-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-    .cmd-bar input{flex:1;min-width:210px;background:var(--surface-2);border:1px solid rgba(251,191,36,.32);color:#fef3c7;border-radius:12px;padding:9px 12px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-    .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:var(--surface-2);padding:5px;border-radius:14px;border:1px solid var(--border);margin-bottom:14px}
-    .tab{border:0;background:0;color:var(--muted);font-weight:700;font-size:12px;padding:9px 6px;border-radius:10px;cursor:pointer}
-    .tab.active{background:linear-gradient(135deg,rgba(251,191,36,.24),rgba(139,92,246,.32));color:#fff;border:1px solid rgba(251,191,36,.42)}
-    .panel{display:none}.panel.active{display:block}
-    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-    .kpi{background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:10px}
-    .kpi small{display:block;color:var(--muted);font-size:11px}.kpi b{font-size:16px}
-    .row2{display:grid;grid-template-columns:1fr 125px;gap:10px}
-    .field{margin-bottom:11px}
-    label{display:block;font-size:12px;color:#cbd5e1;margin-bottom:5px;font-weight:600}
-    input,textarea,select{width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:14.5px;font-family:inherit}
+    :root{--bg:#090813;--card:#121022;--line:#262242;--txt:#f4f3ff;--mut:#9c96be;--acc:#7c5cff;--acc2:#22d3ee;--ok:#10b981;--err:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at top,#1b1438 0%,var(--bg) 58%);color:var(--txt);min-height:100vh;padding:16px}
+    .wrap{max-width:740px;margin:0 auto}
+    .panel{background:rgba(18,16,34,.95);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 48px rgba(0,0,0,.45)}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .badge{font-size:11px;letter-spacing:.12em;color:var(--acc2);font-weight:700;text-transform:uppercase}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#17142c;color:var(--txt);font-size:12px;cursor:pointer}
+    .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+    .pill.ok{border-color:rgba(16,185,129,.5)}.pill.ok .dot{background:var(--ok)}
+    .pill.err{border-color:rgba(239,68,68,.55)}.pill.err .dot{background:var(--err)}
+    h1{margin:12px 0 6px;font-size:26px}
+    p.sub{margin:0 0 14px;color:var(--mut);font-size:14px}
+    .cmd{display:flex;gap:8px;margin-bottom:14px}
+    .cmd input{flex:1;background:#0d0b1a;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 12px}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+    .tab{background:#151228;border:1px solid var(--line);color:var(--txt);padding:11px;border-radius:12px;font-weight:600;cursor:pointer}
+    .tab.active{background:linear-gradient(90deg,rgba(124,92,255,.35),rgba(34,211,238,.2));border-color:var(--acc)}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+    .stat{background:#0e0c1c;border:1px solid var(--line);border-radius:12px;padding:12px}
+    .stat small{display:block;color:var(--mut);font-size:11px}
+    .stat strong{font-size:18px;word-break:break-word}
+    .view{display:none}.view.active{display:block}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    label{display:block;font-size:12px;color:var(--mut);margin:10px 0 5px}
+    input,textarea{width:100%;background:#0d0b1a;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 12px;font-size:14px}
     textarea{min-height:92px;resize:vertical}
-    .actions{display:flex;gap:8px;flex-wrap:wrap}
-    .btn{flex:1;min-width:140px;border:0;border-radius:12px;padding:12px 15px;font-weight:800;color:#090b12;background:linear-gradient(135deg,#fde68a,var(--gold),#f59e0b);cursor:pointer}
-    .btn.violet{color:#fff;background:linear-gradient(135deg,var(--violet),var(--indigo),#0891b2)}
-    .ghost{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface-2);color:#cbd5e1;font-weight:700;font-size:12.5px;cursor:pointer}
-    .ghost.danger{border-color:rgba(239,68,68,.4);color:#fca5a5}
-    .alert{margin-top:12px;padding:11px 12px;border-radius:12px;font-size:13px;display:none;justify-content:space-between;gap:8px;align-items:center}
-    .alert.show{display:flex}.alert.ok{background:rgba(16,185,129,.16);color:#a7f3d0}.alert.err{background:rgba(239,68,68,.16);color:#fecaca}.alert.info{background:rgba(34,211,238,.14);color:#a5f3fc}
-    .copy{border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer}
-    .yape-box{background:linear-gradient(135deg,rgba(116,35,132,.35),rgba(15,19,34,.92));border:1px solid rgba(251,191,36,.42);border-radius:16px;padding:14px;margin-bottom:12px}
-    .yape-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-    .yape-cell{background:rgba(8,11,20,.78);border:1px solid var(--border);border-radius:12px;padding:10px}
-    .toolbar{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:10px}
-    .list{display:flex;flex-direction:column;gap:8px;max-height:430px;overflow:auto}
-    .item{background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:12px}
-    .item.vip{border-color:rgba(251,191,36,.5)}
-    .item-h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-    .tag{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(139,92,246,.22);color:#ddd6fe;font-weight:700}
-    .replies{margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:6px}
-    .reply{background:rgba(139,92,246,.12);border-left:2px solid var(--cyan);padding:6px 9px;border-radius:8px;font-size:12.5px}
-    .foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap;gap:8px}
-    .wm-tag{color:#fde68a;font-weight:800;background:rgba(251,191,36,.14);padding:4px 10px;border-radius:999px}
-    .foot a{color:#c4b5fd;text-decoration:none;font-weight:700}
-    @media(max-width:700px){.tabs{grid-template-columns:repeat(3,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.yape-grid,.toolbar{grid-template-columns:1fr}}
-    @media(max-width:440px){.row2{grid-template-columns:1fr}}
-      .pay-box{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:10px}
-    .pay-prev{width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid var(--border);background:#05070d;margin-top:8px;display:none}
-</style>
+    .actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+    .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+    .btn.sec{background:#1c1833;border:1px solid var(--line)}
+    .msg{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13px;display:none;white-space:pre-wrap;word-break:break-word}
+    .msg.ok{display:block;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4)}
+    .msg.err{display:block;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4)}
+    .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+    .foot a{color:var(--acc2);text-decoration:none}
+    .item{background:#0e0c1c;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px}
+    code{background:#18142e;padding:2px 6px;border-radius:6px}
+    @media (max-width:560px){.grid2,.tabs{grid-template-columns:1fr}}
+  </style>
 </head>
 <body>
-  <div class="fx"></div>
-  <div class="wm" aria-hidden="true"><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span></div>
-  <div class="wrap"><main class="card">
-    <div class="top"><span class="badge">INFIEL // VIP + COMMAND</span><button id="pill" class="pill" type="button"><span class="dot"></span><span id="pingTxt">Verificando...</span></button></div>
-    <h1>Portal, VIP &amp; Admin</h1>
-    <p class="sub">Comandos rápidos, sala VIP con respuestas a casos, pagos por Yape y consola administrativa.</p>
-
-    <div class="cmd-bar">
-      <input id="cmdInp" type="text" placeholder="Comando: /vip  /feed  /radar  /yape  /precio 15  /lock  /sync" />
-      <button id="cmdBtn" class="ghost" type="button">Ejecutar</button>
-    </div>
-
-    <div class="tabs">
-      <button class="tab active" data-t="rep" type="button">Reportar</button>
-      <button class="tab" data-t="vip" type="button">VIP <span id="vipLockTag">🔒</span></button>
-      <button class="tab" data-t="adm" type="button">Admin</button>
-      <button class="tab" data-t="his" type="button">Historial (<span id="hCnt">0</span>)</button>
-      <button class="tab" data-t="cfg" type="button">Ajustes</button>
-    </div>
-
-    <section id="p-rep" class="panel active">
-      <div class="kpis">
-        <div class="kpi"><small>Motor DB</small><b>Neon PG</b></div>
-        <div class="kpi"><small>Latencia</small><b id="lat">--</b></div>
-        <div class="kpi"><small>Local</small><b id="kLocal">0</b></div>
-        <div class="kpi"><small>Acceso</small><b id="kMode">Público</b></div>
+  <div class="wrap">
+    <main class="panel">
+      <div class="top">
+        <span class="badge">INFIEL // VIP + COMMAND</span>
+        <button id="pill" class="pill" type="button"><span class="dot"></span><span id="pingTxt">Verificando...</span></button>
       </div>
-      <form id="f" novalidate>
-        <div class="row2">
-          <div class="field"><label for="nombre">Nombre *</label><input id="nombre" required maxlength="80" placeholder="Ej. Valeria" /></div>
-          <div class="field"><label for="edad">Edad</label><input id="edad" type="number" min="1" max="120" placeholder="22" /></div>
-        </div>
-        <div class="field"><label for="tel">Teléfono *</label><input id="tel" type="tel" required maxlength="30" placeholder="999 888 777" /></div>
-        <div class="field"><label for="notas">Notas</label><textarea id="notas" maxlength="600" placeholder="Detalles clave, contexto, evidencias..."></textarea></div>
-        <div class="actions"><button id="send" class="btn violet" type="submit">Guardar caso en DB</button><button id="clr" class="ghost" type="button">Limpiar</button></div>
-        <div id="al" class="alert"><span id="alTxt"></span><button id="cp" class="copy" type="button" style="display:none">Copiar ID</button></div>
-      </form>
-    </section>
 
-    <section id="p-vip" class="panel">
-      <div class="yape-box">
-        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
-          <b>💜 Pase VIP — Pago por Yape</b>
-          <span class="badge">Acceso: feed, respuestas y radar</span>
-        </div>
-        <div class="yape-grid">
-          <div class="yape-cell"><small style="color:#94a3b8">Precio VIP</small><div><b id="vipPriceLbl">S/ 10.00</b> <button class="copy" type="button" onclick="copyPrice()">Copiar</button></div></div>
-          <div class="yape-cell"><small style="color:#94a3b8">Número Yape</small><div><b id="yapeNum">944298530</b> <button class="copy" type="button" onclick="copyText('944298530')">Copiar</button></div></div>
-          <div class="yape-cell"><small style="color:#94a3b8">Titular</small><div><b>Diego Alexis Pérez Gonzáles</b></div></div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-          <button class="copy" type="button" onclick="copyYapePack()">Copiar datos completos de Yape</button>
-        </div>
-        <div class="field" style="margin-top:10px;margin-bottom:0">
-          <label for="vipCode">Código / Comando de activación VIP</label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <input id="vipCode" type="password" placeholder="Ingresa tu código VIP (o usa /vip DAPG-VIP)" style="flex:1;min-width:200px" />
-            <button id="unlockVipBtn" class="btn" type="button" style="flex:0 0 auto">Activar VIP</button>
-            <button id="lockVipBtn" class="ghost danger" type="button">Salir VIP</button>
+      <h1>Portal, VIP &amp; Admin</h1>
+      <p class="sub">Comandos rápidos, sala VIP, pagos por Yape y consola conectada a Neon.</p>
+
+      <div class="cmd">
+        <input id="cmdInp" type="text" placeholder="Comando: /vip /feed /radar /yape /precio 15 /ping" />
+        <button id="cmdBtn" class="btn sec" type="button">Ejecutar</button>
+      </div>
+
+      <nav class="tabs" aria-label="Secciones">
+        <button class="tab active" data-t="rep" type="button">Reportar</button>
+        <button class="tab" data-t="vip" type="button">VIP 🔒</button>
+        <button class="tab" data-t="adm" type="button">Admin</button>
+        <button class="tab" data-t="his" type="button">Historial (<span id="hCnt">0</span>)</button>
+        <button class="tab" data-t="cfg" type="button">Ajustes</button>
+      </nav>
+
+      <section class="stats">
+        <div class="stat"><small>Motor DB</small><strong>Neon PG</strong></div>
+        <div class="stat"><small>Latencia</small><strong id="lat">--</strong></div>
+        <div class="stat"><small>Local</small><strong id="localCnt">0</strong></div>
+        <div class="stat"><small>API activa</small><strong id="apiLbl">infiel-api</strong></div>
+      </section>
+
+      <section id="v-rep" class="view active">
+        <form id="f">
+          <div class="grid2">
+            <div><label for="nombre">Nombre *</label><input id="nombre" placeholder="Ej. Valeria" required /></div>
+            <div><label for="edad">Edad</label><input id="edad" type="number" placeholder="22" /></div>
           </div>
-        </div>
-      </div>
+          <label for="tel">Teléfono *</label>
+          <input id="tel" placeholder="999 888 777" required />
+          <label for="notas">Notas</label>
+          <textarea id="notas" placeholder="Detalles clave, contexto, evidencias..."></textarea>
+          <div class="actions">
+            <button class="btn" type="submit" style="flex:1">Guardar caso en DB</button>
+            <button id="clearBtn" class="btn sec" type="button">Limpiar</button>
+          </div>
+        </form>
+      </section>
 
-      
-      <div class="pay-box" style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:10px">
-        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
-          <b>Comprobante de pago y atención al cliente</b>
-          <span class="tag">WhatsApp: +51 917472618</span>
-        </div>
-        <div class="sub" style="margin:5px 0 10px">Sube la captura de tu Yape para verificar el monto y enviarla a atención al cliente.</div>
-        <div class="row2">
-          <div class="field"><label for="payRef">N° de operación Yape (opcional)</label><input id="payRef" type="text" maxlength="40" placeholder="Ej. 00481923" /></div>
-          <div class="field"><label for="payNick">Tu apodo / contacto</label><input id="payNick" type="text" maxlength="60" placeholder="Ej. @usuario" /></div>
-        </div>
-        <div class="field">
-          <label for="payFile">Captura de pago Yape (JPG / PNG / WEBP)</label>
-          <input id="payFile" type="file" accept="image/*" />
-          <img id="payPrev" style="width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid var(--border);background:#05070d;margin-top:8px;display:none" alt="Vista previa comprobante Yape" />
-        </div>
+      <section id="v-vip" class="view">
+        <p class="sub">Sala VIP — código por defecto: <code>DAPG-VIP</code>.</p>
+        <label for="vipCode">Código VIP</label>
+        <input id="vipCode" placeholder="DAPG-VIP" />
+        <div class="actions"><button id="vipUnlock" class="btn" type="button">Desbloquear VIP</button></div>
+        <div id="vipBox" class="item" style="display:none;margin-top:12px">Acceso VIP activo. Yape: 944298530.</div>
+      </section>
+
+      <section id="v-adm" class="view">
+        <p class="sub">Consola administrativa conectada a <code>/api/casos</code>.</p>
         <div class="actions">
-          <button id="sendPayBtn" class="btn" type="button">Enviar registro de pago</button>
-          <button id="waBtn" class="btn violet" type="button">Abrir WhatsApp</button>
+          <button id="loadCasesBtn" class="btn" type="button">Cargar casos desde Neon</button>
+          <button id="pingNowBtn" class="btn sec" type="button">Probar /health</button>
         </div>
-        <div id="payStatus" class="alert"><span id="payStatusTxt"></span></div>
-      </div>
+        <div id="adminList" style="margin-top:12px"></div>
+      </section>
 
-      <div id="vipLockedView" class="item">
-        <b>Sala VIP bloqueada</b>
-        <div class="sub" style="margin:6px 0 0">Paga por Yape al <b>944298530</b> (Diego Alexis Pérez Gonzáles), envía tu comprobante y activa tu pase con el comando <code>/vip TU-CODIGO</code>.</div>
-      </div>
+      <section id="v-his" class="view">
+        <div id="hisList"></div>
+      </section>
 
-      <div id="vipContent" style="display:none">
-        <div class="toolbar">
-          <input id="vipQ" type="search" placeholder="Buscar en feed VIP..." />
-          <select id="vipSort">
-            <option value="new">Más recientes</option>
-            <option value="replies">Con más respuestas</option>
-          </select>
-          <button id="vipSyncBtn" class="ghost" type="button">Actualizar feed</button>
+      <section id="v-cfg" class="view">
+        <label for="apiInp">URL de API</label>
+        <input id="apiInp" placeholder="https://infiel-api.onrender.com" />
+        <div class="actions">
+          <button id="saveCfg" class="btn" type="button">Guardar ajustes</button>
+          <button id="rstApi" class="btn sec" type="button">Restaurar infiel-api</button>
         </div>
-        <div id="vipMsg" class="alert"><span id="vipMsgTxt"></span></div>
-        <div id="vipFeed" class="list"></div>
+      </section>
+
+      <div id="box" class="msg"></div>
+
+      <div class="foot">
+        <span>© Diego Pérez · Yape 944298530</span>
+        <a id="panelA" href="https://infiel-app.onrender.com/panel" target="_blank" rel="noopener">Abrir /panel →</a>
       </div>
-    </section>
+    </main>
+  </div>
 
-    <section id="p-adm" class="panel">
-      <div class="field">
-        <label for="admKey">Clave de administrador (solo en memoria de esta sesión)</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input id="admKey" type="password" placeholder="Ingresa tu ADMIN_KEY..." style="flex:1;min-width:200px" />
-          <button id="loadAdm" class="btn violet" type="button" style="flex:0 0 auto">Sincronizar DB</button>
-          <button id="lockAdm" class="ghost danger" type="button">Bloquear</button>
-        </div>
-      </div>
-      <div class="kpis">
-        <div class="kpi"><small>Total visibles</small><b id="aTotal">0</b></div>
-        <div class="kpi"><small>Con notas</small><b id="aNotes">0</b></div>
-        <div class="kpi"><small>Marcados VIP</small><b id="aVip">0</b></div>
-        <div class="kpi"><small>Fuente</small><b id="aSrc">Local</b></div>
-      </div>
-      <div class="toolbar">
-        <input id="q" type="search" placeholder="Buscar por nombre, teléfono, ID o notas..." />
-        <select id="flt">
-          <option value="all">Todos</option>
-          <option value="vip">Solo VIP</option>
-          <option value="notes">Con notas</option>
-          <option value="age">Con edad</option>
-        </select>
-        <button id="privBtn" class="ghost" type="button">Ocultar tel</button>
-      </div>
-      <div class="actions" style="margin-bottom:10px">
-        <button id="expJson" class="ghost" type="button">Exportar JSON</button>
-        <button id="expCsv" class="ghost" type="button">Exportar CSV</button>
-        <button id="copyAllBtn" class="ghost" type="button">Copiar resumen</button>
-      </div>
-      <div id="admStatus" class="alert"><span id="admStatusTxt"></span></div>
-      <div id="admList" class="list"></div>
-    </section>
+  <script>
+    const DEF = "https://infiel-api.onrender.com";
+    const K_A = "infiel_a";
+    const K_H = "infiel_h";
+    const K_VIP_CODE = "infiel_vip_code";
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => [...document.querySelectorAll(s)];
 
-    <section id="p-his" class="panel">
-      <div class="actions" style="margin-bottom:10px">
-        <button id="expHis" class="ghost" type="button">Exportar JSON</button>
-        <button id="delH" class="ghost danger" type="button">Borrar historial</button>
-      </div>
-      <div id="hist" class="list"></div>
-    </section>
+    function normalizeApi(raw) {
+      const clean = String(raw || "").trim().replace(/\/+$/, "");
+      if (!clean || clean.includes("infiel-app.onrender.com")) return DEF;
+      return clean;
+    }
 
-    <section id="p-cfg" class="panel">
-      <div class="field"><label for="apiInp">URL base de la API</label><input id="apiInp" type="url" /></div>
-      <div class="row2">
-        <div class="field"><label for="vipPassCfg">Código VIP aceptado (opcional)</label><input id="vipPassCfg" type="text" placeholder="Por defecto: DAPG-VIP" /></div>
-        <div class="field"><label for="vipPriceCfg">Precio VIP (S/)</label><input id="vipPriceCfg" type="number" step="0.5" min="1" placeholder="10.00" /></div>
-      </div>
-      <div class="actions">
-        <button id="saveApi" class="btn violet" type="button">Guardar ajustes</button>
-        <button id="rstApi" class="ghost" type="button">Restaurar defecto</button>
-      </div>
-    </section>
+    const api = () => normalizeApi(localStorage.getItem(K_A));
 
-    <div class="foot"><span class="wm-tag">© Diego Pérez · Yape 944298530</span><a id="panelA" href="https://infiel-api.onrender.com/panel" target="_blank" rel="noopener">Abrir /panel →</a></div>
-  </main></div>
-<script>
-const DEF="https://infiel-api.onrender.com",K_H="infiel_h",K_A="infiel_a",K_D="infiel_d",K_V="infiel_vip",K_R="infiel_replies",K_VIP_OK="infiel_vip_ok",K_VIP_CODE="infiel_vip_code";const K_VIP_PRICE="infiel_vip_price";
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const api=()=>((localStorage.getItem(K_A)||DEF).trim().replace(/\/+$/,""))||DEF;
-const vipExpected=()=>((localStorage.getItem(K_VIP_CODE)||"DAPG-VIP").trim().toUpperCase())||"DAPG-VIP";
-const vipPrice=()=>{ const v=parseFloat(localStorage.getItem(K_VIP_PRICE)||"10"); return Number.isFinite(v)&&v>0?v:10; };
-const fmtPrice=()=>"S/ "+vipPrice().toFixed(2);
-const syncA=()=>{ $("#apiInp").value=api(); $("#vipPassCfg").value=vipExpected(); if($("#vipPriceCfg"))$("#vipPriceCfg").value=vipPrice().toFixed(2); if($("#vipPriceLbl"))$("#vipPriceLbl").textContent=fmtPrice(); $("#panelA").href=api()+"/panel"; }; syncA();
-window.copyPrice=()=>copyText(fmtPrice());
-window.copyYapePack=()=>copyText(`Yape: 944298530 | Titular: Diego Alexis Pérez Gonzáles | Pase VIP: ${fmtPrice()}`);
-const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-const getH=()=>{ try{return JSON.parse(localStorage.getItem(K_H)||"[]")}catch{return[]} };
-const getV=()=>{ try{return JSON.parse(localStorage.getItem(K_V)||"[]")}catch{return[]} };
-const setV=a=>localStorage.setItem(K_V,JSON.stringify([...new Set(a)]));
-const getR=()=>{ try{return JSON.parse(localStorage.getItem(K_R)||"{}")}catch{return{}} };
-const setR=o=>localStorage.setItem(K_R,JSON.stringify(o));
+    function syncApiLabel() {
+      const base = api();
+      if ($("#apiInp")) $("#apiInp").value = base;
+      if ($("#apiLbl")) $("#apiLbl").textContent = base.replace(/^https?:\/\//, "").replace(".onrender.com", "");
+    }
 
-let admSessionKey="",remoteCases=[],hidePhones=false,lastId="",isVip=localStorage.getItem(K_VIP_OK)==="1";
-const maskPhone=p=>!hidePhones?String(p||""):String(p||"").replace(/.(?=.{3})/g,"•");
-const admMsg=(t,txt)=>{ const el=$("#admStatus"); el.className="alert show "+t; $("#admStatusTxt").textContent=txt; };
-const vipMsg=(t,txt)=>{ const el=$("#vipMsg"); el.className="alert show "+t; $("#vipMsgTxt").textContent=txt; };
+    function alertBox(type, text) {
+      const b = $("#box");
+      if (!b) return;
+      b.className = "msg " + type;
+      b.textContent = text;
+    }
 
-window.copyText=async txt=>{ try{await navigator.clipboard.writeText(txt);alertBox("ok","Copiado: "+txt);}catch{alertBox("info",txt);} };
+    function getHist() {
+      try { return JSON.parse(localStorage.getItem(K_H) || "[]"); } catch { return []; }
+    }
 
-function openTab(t){
-  $$(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===t));
-  $$(".panel").forEach(p=>p.classList.toggle("active",p.id==="p-"+t));
-  if(t==="his") renderH();
-  if(t==="adm") renderAdm();
-  if(t==="vip") renderVip();
-}
-$$(".tab").forEach(b=>b.onclick=()=>openTab(b.dataset.t));
+    function renderHist() {
+      const list = getHist();
+      $("#hCnt").textContent = String(list.length);
+      $("#localCnt").textContent = String(list.length);
+      $("#hisList").innerHTML = list.length
+        ? list.map((x) => `<div class="item"><strong>${x.nombre || "Sin nombre"}</strong> · ${x.telefono || ""}<br><span style="color:#9c96be">${x.notas || ""}</span></div>`).join("")
+        : `<div class="item">Sin casos locales guardados.</div>`;
+    }
 
-function syncVipUi(){
-  $("#vipLockTag").textContent=isVip?"👑":"🔒";
-  $("#vipLockedView").style.display=isVip?"none":"block";
-  $("#vipContent").style.display=isVip?"block":"none";
-  $("#kMode").textContent=admSessionKey?"Admin":(isVip?"VIP":"Público");
-}
-syncVipUi();
+    function setTab(t) {
+      $$(".tab").forEach((b) => b.classList.toggle("active", b.dataset.t === t));
+      $$(".view").forEach((v) => v.classList.remove("active"));
+      const target = $("#v-" + t);
+      if (target) target.classList.add("active");
+    }
 
-function unlockVip(code){
-  const clean=(code||"").trim().toUpperCase();
-  if(!clean||clean!==vipExpected()){ vipMsg("err",`Código inválido. Usa ${vipExpected()} o coordina tu pase por Yape 944298530.`); openTab("vip"); return; }
-  isVip=true; localStorage.setItem(K_VIP_OK,"1"); syncVipUi(); renderVip(); vipMsg("ok","Pase VIP activado. Ya puedes ver el feed y responder.");
-}
-$("#unlockVipBtn").onclick=()=>unlockVip($("#vipCode").value);
-$("#lockVipBtn").onclick=()=>{ isVip=false; localStorage.removeItem(K_VIP_OK); $("#vipCode").value=""; syncVipUi(); };
+    $$(".tab").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.t)));
 
-function runCmd(raw){
-  const line=(raw||"").trim(); if(!line)return;
-  const parts=line.split(/\s+/), cmd=parts[0].toLowerCase(), arg=parts.slice(1).join(" ");
-  if(cmd==="/vip"||cmd==="vip"){ openTab("vip"); if(arg) unlockVip(arg); else vipMsg("info","Escribe tu código VIP tras /vip, ej: /vip DAPG-VIP"); }
-  else if(cmd==="/feed"){ openTab("vip"); if(!isVip) unlockVip(vipExpected()); else renderVip(); }
-  else if(cmd==="/radar"){ openTab("adm"); $("#flt").value="vip"; renderAdm(); }
-  else if(cmd==="/yape"){ openTab("vip"); copyYapePack(); }
-  else if(cmd==="/precio"||cmd==="precio"){ const n=parseFloat(arg); if(Number.isFinite(n)&&n>0){ localStorage.setItem(K_VIP_PRICE,String(n)); syncA(); openTab("vip"); vipMsg("ok","Precio VIP actualizado a "+fmtPrice()); } else { openTab("vip"); vipMsg("info","Precio VIP actual: "+fmtPrice()+". Usa /precio 15 para cambiarlo."); } }
-  else if(cmd==="/sync"){ openTab("adm"); $("#loadAdm").click(); }
-  else if(cmd==="/lock"){ isVip=false; admSessionKey=""; localStorage.removeItem(K_VIP_OK); syncVipUi(); openTab("rep"); }
-  else alertBox("info","Comandos: /vip [codigo], /feed, /radar, /yape, /sync, /lock");
-}
-$("#cmdBtn").onclick=()=>runCmd($("#cmdInp").value);
-$("#cmdInp").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); runCmd($("#cmdInp").value); } });
+    $("#saveCfg").onclick = () => {
+      const base = normalizeApi($("#apiInp").value);
+      if (base === DEF) localStorage.removeItem(K_A);
+      else localStorage.setItem(K_A, base);
+      syncApiLabel();
+      alertBox("ok", "API configurada en " + base);
+      ping();
+    };
 
-function mergedCases(){
-  const src=remoteCases.length?remoteCases:getH();
-  return src.map((x,idx)=>({
-    id:x.id||`local-${idx}`,
-    nombre:x.nombre||"Sin nombre",
-    edad:x.edad??"",
-    telefono:x.telefono||x.tel||"",
-    notas:x.notas||"",
-    fecha:x.fecha||x.created_at||""
-  }));
-}
+    $("#rstApi").onclick = () => {
+      localStorage.removeItem(K_A);
+      localStorage.removeItem(K_VIP_CODE);
+      syncApiLabel();
+      alertBox("ok", "Restaurado a " + DEF);
+      ping();
+    };
 
-function renderVip(){
-  syncVipUi();
-  if(!isVip)return;
-  const q=($("#vipQ").value||"").trim().toLowerCase(), sort=$("#vipSort").value, repliesMap=getR();
-  let list=mergedCases().filter(c=>!q||[c.id,c.nombre,c.telefono,c.notas].some(v=>String(v).toLowerCase().includes(q)));
-  if(sort==="replies") list=[...list].sort((a,b)=>(repliesMap[b.id]?.length||0)-(repliesMap[a.id]?.length||0));
-
-  $("#vipFeed").innerHTML=list.length?list.map(c=>{
-    const reps=repliesMap[c.id]||[];
-    return `<article class="item vip">
-      <div class="item-h">
-        <div><b>${esc(c.nombre)}</b> ${c.edad?`<span class="tag">${esc(c.edad)}a</span>`:""} <span class="tag" style="background:rgba(251,191,36,.2);color:#fde68a">${reps.length} resp.</span></div>
-        <span style="font-size:12px;color:#cbd5e1">${esc(maskPhone(c.telefono))}</span>
-      </div>
-      <div style="color:#94a3b8;font-size:11px;margin-top:4px">ID: ${esc(c.id)} ${c.fecha?`· ${esc(c.fecha)}`:""}</div>
-      ${c.notas?`<div style="margin-top:6px;font-size:13px">${esc(c.notas)}</div>`:""}
-      <div class="replies">
-        ${reps.map(r=>`<div class="reply"><b>${esc(r.autor||"VIP")}:</b> ${esc(r.texto)} <span style="color:#94a3b8;font-size:10.5px">(${esc(r.fecha||"")})</span></div>`).join("")}
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
-          <input id="r-autor-${esc(c.id)}" placeholder="Tu apodo VIP" style="flex:0 0 130px;padding:8px 10px;font-size:12.5px" />
-          <input id="r-txt-${esc(c.id)}" placeholder="Responder a este caso..." style="flex:1;min-width:170px;padding:8px 10px;font-size:12.5px" />
-          <button class="btn" type="button" style="flex:0 0 auto;padding:8px 12px;font-size:12.5px" onclick="sendReply('${esc(c.id)}')">Responder</button>
-        </div>
-      </div>
-    </article>`;
-  }).join(""):`<div class="item">Sin casos en el feed VIP todavía.</div>`;
-}
-
-window.sendReply=async id=>{
-  if(!isVip)return vipMsg("err","Activa VIP primero.");
-  const autor=($(`#r-autor-${CSS.escape(id)}`)?.value||"").trim()||"Miembro VIP";
-  const texto=($(`#r-txt-${CSS.escape(id)}`)?.value||"").trim();
-  if(!texto)return vipMsg("err","Escribe una respuesta antes de enviar.");
-  const map=getR(); map[id]=map[id]||[];
-  const entry={autor,texto,fecha:new Date().toLocaleTimeString()};
-  map[id].push(entry); setR(map);
-  try{
-    await fetch(`${api()}/api/casos/${encodeURIComponent(id)}/respuestas`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(entry)});
-  }catch{}
-  renderVip(); vipMsg("ok","Respuesta publicada en el hilo.");
-};
-$("#vipQ").oninput=renderVip; $("#vipSort").onchange=renderVip; $("#vipSyncBtn").onclick=()=>$("#loadAdm").click();
-
-function renderH(){
-  const list=getH(); $("#hCnt").textContent=list.length; $("#kLocal").textContent=list.length;
-  $("#hist").innerHTML=list.length?list.map(i=>`<div class="item"><b>${esc(i.nombre)}</b> · ${esc(maskPhone(i.telefono||i.tel))}<div style="color:#94a3b8;font-size:11px">${esc(i.id||"—")} · ${esc(i.fecha||"")}</div>${i.notas?`<div style="margin-top:4px">${esc(i.notas)}</div>`:""}</div>`).join(""):`<div class="item">Sin envíos en este dispositivo.</div>`;
-}
-renderH();
-
-function filteredCases(){
-  const q=($("#q").value||"").trim().toLowerCase(), flt=$("#flt").value, vip=new Set(getV());
-  return mergedCases().filter(c=>{
-    const isVip=vip.has(String(c.id));
-    if(flt==="vip"&&!isVip)return false;
-    if(flt==="notes"&&!c.notas)return false;
-    if(flt==="age"&&!c.edad)return false;
-    if(!q)return true;
-    return [c.id,c.nombre,c.telefono,c.notas].some(v=>String(v).toLowerCase().includes(q));
-  });
-}
-
-function renderAdm(){
-  const all=mergedCases(), list=filteredCases(), vip=new Set(getV());
-  $("#aTotal").textContent=list.length; $("#aNotes").textContent=all.filter(x=>x.notas).length;
-  $("#aVip").textContent=all.filter(x=>vip.has(String(x.id))).length; $("#aSrc").textContent=remoteCases.length?"Neon API":"Local";
-  syncVipUi();
-  $("#admList").innerHTML=list.length?list.map(c=>{
-    const isVipItem=vip.has(String(c.id));
-    return `<article class="item ${isVipItem?"vip":""}">
-      <div class="item-h"><div><b>${esc(c.nombre)}</b> ${c.edad?`<span class="tag">${esc(c.edad)}a</span>`:""} ${isVipItem?`<span class="tag" style="background:rgba(251,191,36,.2);color:#fde68a">VIP</span>`:""}</div><span style="font-size:12.5px;color:#cbd5e1">${esc(maskPhone(c.telefono))}</span></div>
-      <div style="color:#94a3b8;font-size:11px;margin-top:4px">ID: ${esc(c.id)} ${c.fecha?`· ${esc(c.fecha)}`:""}</div>
-      ${c.notas?`<div style="margin-top:6px;font-size:13px">${esc(c.notas)}</div>`:""}
-      <div class="actions" style="margin-top:8px">
-        <button class="ghost" type="button" onclick="toggleVip('${esc(c.id)}')">${isVipItem?"Quitar VIP":"Marcar VIP"}</button>
-        <button class="ghost" type="button" onclick="copyCase('${esc(c.id)}')">Copiar ficha</button>
-        ${admSessionKey?`<button class="ghost danger" type="button" onclick="delRemote('${esc(c.id)}')">Eliminar</button>`:""}
-      </div>
-    </article>`;
-  }).join(""):`<div class="item">No hay casos que coincidan con el filtro.</div>`;
-}
-
-window.toggleVip=id=>{ const v=getV(),s=String(id); setV(v.includes(s)?v.filter(x=>x!==s):[...v,s]); renderAdm(); };
-window.copyCase=async id=>{
-  const c=mergedCases().find(x=>String(x.id)===String(id)); if(!c)return;
-  const txt=`Caso ${c.nombre} | Tel: ${c.telefono} | Edad: ${c.edad||"—"} | ID: ${c.id} | Notas: ${c.notas||"—"}`;
-  try{await navigator.clipboard.writeText(txt);admMsg("ok","Ficha copiada.");}catch{admMsg("info",txt);}
-};
-window.delRemote=async id=>{
-  if(!admSessionKey)return admMsg("err","Ingresa ADMIN_KEY primero.");
-  try{
-    const r=await fetch(`${api()}/api/casos/${encodeURIComponent(id)}`,{method:"DELETE",headers:{"x-admin-key":admSessionKey,"Authorization":"Bearer "+admSessionKey}});
-    if(!r.ok)return admMsg("err",`No se pudo eliminar (HTTP ${r.status}).`);
-    remoteCases=remoteCases.filter(x=>String(x.id)!==String(id)); renderAdm(); admMsg("ok","Caso eliminado en Neon.");
-  }catch{admMsg("err","Error de red al eliminar.");}
-};
-
-$("#loadAdm").onclick=async()=>{
-  const key=$("#admKey").value.trim();
-  if(!key)return admMsg("err","Escribe tu ADMIN_KEY (ej. infiel60660983.).");
-  admSessionKey=key; admMsg("info","Consultando /api/casos...");
-  try{
-    const r=await fetch(`${api()}/api/casos`,{headers:{"x-admin-key":key,"Authorization":"Bearer "+key,"cache":"no-store"}});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)return admMsg("err",d.error||`HTTP ${r.status}. Mostrando local.`);
-    remoteCases=Array.isArray(d)?d:(Array.isArray(d.casos)?d.casos:[]);
-    renderAdm(); if(isVip)renderVip(); admMsg("ok",`Sincronizado: ${remoteCases.length} casos.`);
-  }catch{admMsg("err","Sin conexión. Mostrando local.");renderAdm();}
-};
-$("#lockAdm").onclick=()=>{ admSessionKey=""; remoteCases=[]; $("#admKey").value=""; renderAdm(); admMsg("info","Sesión admin bloqueada."); };
-$("#q").oninput=renderAdm; $("#flt").onchange=renderAdm;
-$("#privBtn").onclick=()=>{ hidePhones=!hidePhones; $("#privBtn").textContent=hidePhones?"Mostrar tel":"Ocultar tel"; renderH(); renderAdm(); if(isVip)renderVip(); };
-
-function downloadFile(name,content,type){ const b=new Blob([content],{type}),u=URL.createObjectURL(b),a=document.createElement("a"); a.href=u;a.download=name;a.click();URL.revokeObjectURL(u); }
-$("#expJson").onclick=()=>downloadFile("casos-admin-diego-perez.json",JSON.stringify(filteredCases(),null,2),"application/json");
-$("#expCsv").onclick=()=>{ const rows=filteredCases(),csv=["id,nombre,edad,telefono,fecha,notas",...rows.map(r=>[r.id,r.nombre,r.edad,r.telefono,r.fecha,r.notas].map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","))].join("\n"); downloadFile("casos-admin-diego-perez.csv",csv,"text/csv;charset=utf-8"); };
-$("#copyAllBtn").onclick=async()=>{ const rows=filteredCases(); const txt=`Resumen Diego Pérez (${rows.length} casos)\n`+rows.map((r,i)=>`${i+1}. ${r.nombre} | ${r.telefono} | ${r.id}`).join("\n"); try{await navigator.clipboard.writeText(txt);admMsg("ok","Resumen copiado.");}catch{admMsg("info",txt);} };
-$("#expHis").onclick=()=>downloadFile("historial-diego-perez.json",JSON.stringify(getH(),null,2),"application/json");
-$("#delH").onclick=()=>{ localStorage.removeItem(K_H); renderH(); renderAdm(); };
-
-const alertBox=(t,txt,id="")=>{ const el=$("#al"); el.className="alert show "+t; $("#alTxt").textContent=txt; lastId=id; $("#cp").style.display=id?"inline-block":"none"; $("#cp").textContent="Copiar ID"; };
-$("#cp").onclick=async()=>{ if(!lastId)return; try{await navigator.clipboard.writeText(lastId);$("#cp").textContent="¡Copiado!";}catch{alertBox("info",lastId);} };
-const saveD=()=>localStorage.setItem(K_D,JSON.stringify({n:$("#nombre").value,e:$("#edad").value,t:$("#tel").value,o:$("#notas").value}));
-(()=>{ try{const d=JSON.parse(localStorage.getItem(K_D)||"null");if(!d)return;$("#nombre").value=d.n||"";$("#edad").value=d.e||"";$("#tel").value=d.t||"";$("#notas").value=d.o||"";}catch{} })();
-["#nombre","#edad","#tel","#notas"].forEach(s=>$(s).addEventListener("input",saveD));
-$("#clr").onclick=()=>{ $("#f").reset(); localStorage.removeItem(K_D); $("#al").className="alert"; };
-
-$("#saveApi").onclick=()=>{
-  const v=$("#apiInp").value.trim().replace(/\/+$/,""), vc=($("#vipPassCfg").value||"DAPG-VIP").trim().toUpperCase(), vp=parseFloat($("#vipPriceCfg")?.value||"10");
-  if(!/^https?:\/\//.test(v))return alertBox("err","URL inválida.");
-  localStorage.setItem(K_A,v); localStorage.setItem(K_VIP_CODE,vc||"DAPG-VIP"); if(Number.isFinite(vp)&&vp>0)localStorage.setItem(K_VIP_PRICE,String(vp)); syncA(); ping(); alertBox("ok","Ajustes guardados.");
-};
-$("#rstApi").onclick=()=>{ localStorage.removeItem(K_A); localStorage.removeItem(K_VIP_CODE); localStorage.removeItem(K_VIP_PRICE); syncA(); ping(); };
-
-async function ping(){
-  const pill = document.querySelector("#pill");
-  const txt = document.querySelector("#pingTxt");
-  const lat = document.querySelector("#lat");
-  if (pill) pill.className = "pill";
-  if (txt) txt.textContent = "Despertando...";
-  const t0 = performance.now();
-  const ctrl = new AbortController();
-  const tm = setTimeout(() => ctrl.abort(), 25000);
-  try {
-    const raw = (typeof api === "function" ? api() : "https://infiel-api.onrender.com") || "https://infiel-api.onrender.com";
-    const base = String(raw).trim().replace(/\/+$/, "");
-    const r = await fetch(`${base}/health`, { signal: ctrl.signal, cache: "no-store" });
-    const ms = Math.round(performance.now() - t0);
-    if (lat) lat.textContent = ms + " ms";
-    if (pill) pill.className = r.ok ? "pill ok" : "pill err";
-    if (txt) txt.textContent = r.ok ? "API + DB Online" : "HTTP " + r.status;
-  } catch (err) {
-    const ms = Math.round(performance.now() - t0);
-    if (lat) lat.textContent = (err && err.name === "AbortError") ? "timeout" : (ms + " ms");
-    if (pill) pill.className = "pill err";
-    if (txt) txt.textContent = "Offline";
-  } finally {
-    clearTimeout(tm);
-  }
-}
-$("#pill").onclick=ping; ping();
-
-$("#f").onsubmit=async e=>{
-  e.preventDefault();
-  const nombre=$("#nombre").value.trim(),telefono=$("#tel").value.trim(),notas=$("#notas").value.trim(),ev=$("#edad").value.trim(),edad=ev?Number(ev):null;
-  if(!nombre||!telefono)return alertBox("err","Completa Nombre y Teléfono.");
-  $("#send").disabled=true; $("#send").textContent="Enviando..."; alertBox("info","Guardando en Neon...");
-  try{
-    const payload=JSON.stringify({nombre,edad,telefono,notas});
-    let r=await fetch(api()+"/api/casos",{method:"POST",headers:{"Content-Type":"application/json"},body:payload});
-    if(!r.ok&&(r.status===502||r.status===503||r.status===504)){ await ping(); r=await fetch(api()+"/api/casos",{method:"POST",headers:{"Content-Type":"application/json"},body:payload}); }
-    const d=await r.json().catch(()=>({})); if(!r.ok)return alertBox("err",d.error||"Error HTTP "+r.status);
-    const list=getH(); list.unshift({id:d.id||"",nombre,edad,telefono,notas,fecha:new Date().toLocaleString()});
-    localStorage.setItem(K_H,JSON.stringify(list.slice(0,200))); renderH();
-    if(remoteCases.length){ remoteCases.unshift({id:d.id||"",nombre,edad,telefono,notas,fecha:new Date().toISOString()}); renderAdm(); if(isVip)renderVip(); }
-    $("#f").reset(); localStorage.removeItem(K_D); ping(); alertBox("ok","Guardado en Neon.",d.id||"");
-  }catch{ alertBox("err","Error de red. Toca el estado y reintenta."); }
-  finally{ $("#send").disabled=false; $("#send").textContent="Guardar caso en DB"; }
-};
-
-const WA_PHONE="51917472618",K_PAY="infiel_pay_logs";
-let payFileObj=null,payDataUrl="";
-const payMsg=(t,txt)=>{ const el=$("#payStatus"); if(!el)return; el.className="alert show "+t; $("#payStatusTxt").textContent=txt; };
-const getPayLogs=()=>{ try{return JSON.parse(localStorage.getItem(K_PAY)||"[]")}catch{return[]} };
-
-function buildWaText(){
-  const ref=($("#payRef")?.value||"").trim()||"Sin N° operación";
-  const nick=($("#payNick")?.value||"").trim()||"Cliente VIP";
-  const amt=typeof fmtPrice==="function"?fmtPrice():"S/ 10.00";
-  return [
-    "Hola Diego, envío mi comprobante de pago VIP (INFIEL):",
-    `- Cliente: ${nick}`,
-    `- Monto: ${amt}`,
-    `- Yape destino: 944298530 (Diego Alexis Pérez Gonzáles)`,
-    `- N° operación: ${ref}`,
-    payFileObj?`- Archivo adjunto: ${payFileObj.name}`:"- Archivo: adjuntar captura de Yape"
-  ].join("\n");
-}
-
-$("#payFile")?.addEventListener("change",e=>{
-  const f=e.target.files&&e.target.files[0];
-  payFileObj=null; payDataUrl="";
-  const img=$("#payPrev");
-  if(!f){ if(img)img.style.display="none"; return; }
-  if(!f.type.startsWith("image/")){ payMsg("err","Selecciona una imagen válida (JPG, PNG o WEBP)."); return; }
-  if(f.size>6*1024*1024){ payMsg("err","La captura supera 6 MB; elige una imagen más liviana."); return; }
-  payFileObj=f;
-  const rd=new FileReader();
-  rd.onload=()=>{ payDataUrl=String(rd.result||""); if(img){img.src=payDataUrl;img.style.display="block";} payMsg("ok",`Captura cargada: ${f.name}. Ya puedes enviar el registro o abrir WhatsApp.`); };
-  rd.readAsDataURL(f);
-});
-
-$("#waBtn")?.addEventListener("click",()=>{
-  const txt=buildWaText();
-  const url="https://wa.me/51917472618?text="+encodeURIComponent(txt);
-  window.open(url,"_blank","noopener,noreferrer");
-  if(typeof payMsg==="function"){
-    payMsg("ok","Abriendo chat directo con +51 917472618. Si subiste captura, adjúntala desde tu galería.");
-  }
-});
-        payMsg("ok","Menú de compartir abierto con la captura. Elige WhatsApp (917472618).");
-        return;
+    $("#vipUnlock").onclick = () => {
+      const expected = (localStorage.getItem(K_VIP_CODE) || "DAPG-VIP").trim().toUpperCase();
+      const got = ($("#vipCode").value || "").trim().toUpperCase();
+      if (got === expected) {
+        $("#vipBox").style.display = "block";
+        alertBox("ok", "VIP desbloqueado.");
+      } else {
+        alertBox("err", "Código VIP incorrecto.");
       }
-    }catch(err){ if(err && err.name==="AbortError")return; }
-  }
-  const url=`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(txt)}`;
-  window.open(url,"_blank","noopener");
-  payMsg("info",payFileObj?"WhatsApp abierto con el mensaje. Si no adjuntó la foto sola, selecciónala desde galería.":"WhatsApp abierto a +51 917472618.");
-});
+    };
 
-$("#sendPayBtn")?.addEventListener("click",async()=>{
-  const ref=($("#payRef")?.value||"").trim();
-  const nick=($("#payNick")?.value||"").trim();
-  if(!payFileObj && !ref) return payMsg("err","Sube la captura de Yape o escribe el N° de operación.");
-  const amt=typeof fmtPrice==="function"?fmtPrice():"S/ 10.00";
-  const rec={id:"PAY-"+Date.now().toString(36).toUpperCase(),nick:nick||"Cliente VIP",ref:ref||"—",monto:amt,archivo:payFileObj?payFileObj.name:"sin_imagen",fecha:new Date().toLocaleString(),estado:"Pendiente de revisión"};
-  const logs=getPayLogs(); logs.unshift(rec); localStorage.setItem(K_PAY,JSON.stringify(logs.slice(0,100)));
-  try{
-    await fetch(api()+"/api/pagos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...rec,yape:"944298530",titular:"Diego Alexis Pérez Gonzáles",whatsapp:WA_PHONE})});
-  }catch{}
-  payMsg("ok",`Registro guardado (${rec.id}). Toca "Abrir WhatsApp" para mandar tu captura al 917472618.`);
-});
+    function runCmd(raw) {
+      const c = (raw || "").trim().toLowerCase();
+      if (!c) return;
+      if (c.startsWith("/vip")) return setTab("vip");
+      if (c.startsWith("/feed") || c.startsWith("/radar")) return setTab("adm");
+      if (c.startsWith("/ping")) return ping();
+      if (c.startsWith("/yape")) return alertBox("ok", "Yape oficial: 944298530 (Diego Pérez).");
+      if (c.startsWith("/precio")) return alertBox("ok", "Consulta VIP activa en el panel.");
+      alertBox("err", "Comando no reconocido.");
+    }
 
-
-async function checkApiWithTimeout(baseUrl, ms = 6000) {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), ms);
-  try {
-    const res = await fetch(`${baseUrl.replace(/\/$/, "")}/health`, {
-      signal: ctrl.signal,
-      cache: "no-store"
+    $("#cmdBtn").onclick = () => runCmd($("#cmdInp").value);
+    $("#cmdInp").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); runCmd($("#cmdInp").value); }
     });
-    return res.ok;
-  } catch {
-    return false;
-  } finally {
-    clearTimeout(t);
-  }
-}
 
-</script>
-<script>
-setTimeout(() => {
-  const txt = document.querySelector("#pingTxt");
-  const pill = document.querySelector("#pill");
-  if (txt && /verificando|despertando/i.test(txt.textContent.trim())) {
-    txt.textContent = "Offline";
-    if (pill) pill.className = "pill err";
-  }
-}, 9000);
-</script>
+    async function ping() {
+      const pill = $("#pill");
+      const txt = $("#pingTxt");
+      const lat = $("#lat");
+      const base = api();
+      syncApiLabel();
 
-</body></html>
+      if (pill) pill.className = "pill";
+      if (txt) txt.textContent = "Despertando...";
+
+      const t0 = performance.now();
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 25000);
+
+      try {
+        const r = await fetch(`${base}/health`, { signal: ctrl.signal, cache: "no-store" });
+        const ms = Math.round(performance.now() - t0);
+        const body = await r.text().catch(() => "");
+        if (lat) lat.textContent = ms + " ms";
+        if (pill) pill.className = r.ok ? "pill ok" : "pill err";
+        if (txt) txt.textContent = r.ok ? "API + DB Online" : "HTTP " + r.status;
+        if (!r.ok) alertBox("err", `GET ${base}/health -> HTTP ${r.status} ${body.slice(0, 180)}`);
+      } catch (err) {
+        const ms = Math.round(performance.now() - t0);
+        const isTimeout = err && err.name === "AbortError";
+        if (lat) lat.textContent = isTimeout ? "timeout" : (ms + " ms");
+        if (pill) pill.className = "pill err";
+        if (txt) txt.textContent = "Offline";
+        alertBox("err", `Fallo en ${base}/health (${isTimeout ? "timeout 25s" : (err && err.message) || "fetch error"})`);
+      } finally {
+        clearTimeout(tm);
+      }
+    }
+
+    $("#pill").onclick = ping;
+    $("#pingNowBtn").onclick = ping;
+    $("#clearBtn").onclick = () => { $("#f").reset(); };
+
+    $("#f").onsubmit = async (e) => {
+      e.preventDefault();
+      const payload = {
+        nombre: $("#nombre").value.trim(),
+        edad: $("#edad").value.trim() ? Number($("#edad").value.trim()) : null,
+        telefono: $("#tel").value.trim(),
+        notas: $("#notas").value.trim()
+      };
+      if (!payload.nombre || !payload.telefono) return alertBox("err", "Completa Nombre y Teléfono.");
+
+      const list = getHist();
+      list.unshift({ ...payload, fecha: new Date().toISOString() });
+      localStorage.setItem(K_H, JSON.stringify(list));
+      renderHist();
+
+      const base = api();
+      try {
+        const r = await fetch(`${base}/api/casos`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return alertBox("err", d.error || (`POST /api/casos -> HTTP ${r.status}`));
+        $("#f").reset();
+        alertBox("ok", "Guardado en Neon." + (d.id ? " ID: " + d.id : ""));
+        ping();
+      } catch (err) {
+        alertBox("err", `Guardado local; error en POST ${base}/api/casos: ${(err && err.message) || "red"}`);
+      }
+    };
+
+    $("#loadCasesBtn").onclick = async () => {
+      const box = $("#adminList");
+      const base = api();
+      box.innerHTML = `<div class="item">Cargando...</div>`;
+      try {
+        const r = await fetch(`${base}/api/casos`, { cache: "no-store" });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          box.innerHTML = `<div class="item">HTTP ${r.status} al consultar /api/casos.</div>`;
+          return;
+        }
+        const rows = Array.isArray(data) ? data : (data.casos || []);
+        box.innerHTML = rows.length
+          ? rows.map((x) => `<div class="item"><strong>${x.nombre || "Caso"}</strong> · ${x.telefono || ""}<br><span style="color:#9c96be">${x.notas || ""}</span></div>`).join("")
+          : `<div class="item">No hay casos en Neon.</div>`;
+      } catch (err) {
+        box.innerHTML = `<div class="item">Error al consultar ${base}/api/casos: ${(err && err.message) || "red"}</div>`;
+      }
+    };
+
+    syncApiLabel();
+    renderHist();
+    ping();
+  </script>
+</body>
+</html>
