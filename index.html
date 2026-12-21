@@ -2098,4 +2098,249 @@ syncCfg(); renderHist(); ping();
   setTimeout(() => { mountFocusControls(); applyVisibility(); }, 300);
 })();
 </script>
+<style id="infiel-clean-landing-css">
+  .inf-tech-hide,
+  .inf-tech-hide * {
+    display: none !important;
+  }
+  .inf-landing-shell {
+    max-width: 520px;
+    margin: 18px auto 28px;
+    padding: 20px;
+    border-radius: 24px;
+    background: linear-gradient(160deg, rgba(236,72,153,.22), rgba(139,92,246,.24), rgba(16,10,34,.96));
+    border: 1.5px solid rgba(255,105,180,.55);
+    box-shadow: 0 18px 45px rgba(219,39,119,.25);
+    color: #fff;
+    position: relative;
+    z-index: 2;
+  }
+  .inf-landing-title {
+    margin: 0 0 8px;
+    font-size: 23px;
+    line-height: 1.2;
+    font-weight: 900;
+    background: linear-gradient(90deg, #ff85c0, #fde047, #c4b5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .inf-landing-sub {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    color: #fce7f3;
+  }
+  .inf-btn-guide {
+    width: 100%;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 14px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(90deg, #ec4899, #f97316);
+    margin-bottom: 14px;
+  }
+  .inf-landing-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .inf-landing-fields input,
+  .inf-landing-fields textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(244,114,182,.55);
+    background: rgba(15,7,32,.9);
+    color: #fff;
+  }
+  .inf-btn-analyze {
+    width: 100%;
+    padding: 13px 16px;
+    border: 0;
+    border-radius: 14px;
+    font-weight: 900;
+    font-size: 15px;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(90deg, #22c55e, #06b6d4, #8b5cf6);
+    box-shadow: 0 10px 26px rgba(34,197,94,.25);
+  }
+  .inf-pop-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(8,4,20,.82);
+    backdrop-filter: blur(6px);
+  }
+  .inf-pop-backdrop.open { display: flex; }
+  .inf-pop-card {
+    width: min(430px, 100%);
+    border-radius: 22px;
+    padding: 22px;
+    color: #fff;
+    background: linear-gradient(155deg, #4c1d95, #9d174d 60%, #0f766e);
+    border: 2px solid rgba(253,224,71,.65);
+    box-shadow: 0 20px 50px rgba(0,0,0,.55);
+  }
+  .inf-pop-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .inf-pop-actions button {
+    flex: 1;
+    min-width: 120px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #fff;
+    background: rgba(15,10,32,.78);
+  }
+  .inf-pop-actions .primary {
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+  }
+</style>
+<script id="infiel-clean-landing-js">
+(function(){
+  const TECH_WORDS = [
+    "latencia", "neon pg", "infiel-api", "exportar json", "cargar neon",
+    "panel dueño pro", "pins guardados", "pagos extra", "/vip /pay /feed",
+    "api + db online", "todas las prioridades"
+  ];
+
+  const hideTechNoise = () => {
+    document.querySelectorAll("div,section,article,header,aside").forEach(el => {
+      if (el.closest(".inf-landing-shell") || el.closest(".inf-pop-backdrop") || el.id === "infOwnerPro") return;
+      if (el.contains(document.querySelector(".inf-landing-shell"))) return;
+      const t = (el.textContent || "").trim().toLowerCase();
+      if (!t || t.length > 900) return;
+      if (TECH_WORDS.some(w => t.includes(w))) {
+        el.classList.add("inf-tech-hide");
+      }
+    });
+  };
+
+  const ensureModal = () => {
+    if (document.getElementById("infPopModal")) return;
+    const m = document.createElement("div");
+    m.id = "infPopModal";
+    m.className = "inf-pop-backdrop";
+    m.innerHTML = `
+      <div class="inf-pop-card">
+        <div id="infPopBadge" style="font-size:12px;font-weight:800;color:#fde047;margin-bottom:6px">💖 DETECTOR EN VIVO</div>
+        <h3 id="infPopTitle" style="margin:0 0 8px;font-size:20px;font-weight:900"></h3>
+        <p id="infPopBody" style="margin:0;font-size:14px;line-height:1.5;color:#fff"></p>
+        <div class="inf-pop-actions" id="infPopActions"></div>
+      </div>
+    `;
+    document.body.appendChild(m);
+  };
+
+  const openPop = ({ badge, title, body, buttons }) => {
+    ensureModal();
+    const m = document.getElementById("infPopModal");
+    m.querySelector("#infPopBadge").textContent = badge || "💘 INFIDELIDAD";
+    m.querySelector("#infPopTitle").textContent = title;
+    m.querySelector("#infPopBody").textContent = body;
+    const act = m.querySelector("#infPopActions");
+    act.innerHTML = "";
+    (buttons || [{ label: "Cerrar", primary: true, onClick: () => m.classList.remove("open") }]).forEach(b => {
+      const btn = document.createElement("button");
+      btn.textContent = b.label;
+      if (b.primary) btn.className = "primary";
+      btn.onclick = () => { m.classList.remove("open"); if (b.onClick) b.onClick(); };
+      act.appendChild(btn);
+    });
+    m.classList.add("open");
+  };
+
+  const mountLanding = () => {
+    if (document.getElementById("infCleanLanding")) return;
+    const shell = document.createElement("section");
+    shell.id = "infCleanLanding";
+    shell.className = "inf-landing-shell";
+    shell.innerHTML = `
+      <div style="font-size:12px;font-weight:800;color:#fda4af;margin-bottom:4px">💘 BIENVENIDO</div>
+      <h1 class="inf-landing-title">Descubre si tu pareja te es infiel ahora</h1>
+      <p class="inf-landing-sub">Ingresa sus datos aquí abajo y pulsa enviar para iniciar la revisión.</p>
+      <button type="button" class="inf-btn-guide" id="infOpenGuideBtn">
+        ✨ Leer cómo descubrimos que tu pareja te es infiel
+      </button>
+      <div class="inf-landing-fields">
+        <input id="infCoupleName" placeholder="Nombre o apodo de tu pareja">
+        <input id="infCoupleAge" placeholder="Edad (opcional)">
+        <textarea id="infCoupleNotes" rows="2" placeholder="Horarios raros, cambios de actitud o detalles..."></textarea>
+      </div>
+      <button type="button" class="inf-btn-analyze" id="infAnalyzeBtn">
+        Enviar y analizar a tu pareja
+      </button>
+    `;
+    document.body.prepend(shell);
+
+    shell.querySelector("#infOpenGuideBtn").onclick = () => {
+      openPop({
+        badge: "🔮 GUÍA RÁPIDA",
+        title: "Cómo descubrimos señales de infidelidad",
+        body: "Cruzamos horarios, cambios de rutina, contradicciones en historias y notas del caso para darte una lectura clara sin enredos técnicos.",
+        buttons: [{ label: "Entendido, ir a los datos", primary: true }]
+      });
+    };
+
+    shell.querySelector("#infAnalyzeBtn").onclick = () => {
+      const name = (document.getElementById("infCoupleName").value || "").trim();
+      const age = (document.getElementById("infCoupleAge").value || "?").trim();
+      const notes = (document.getElementById("infCoupleNotes").value || "").trim();
+      if (!name) return openPop({
+        badge: "⚠️ FALTA UN DATO",
+        title: "Escribe el nombre de tu pareja",
+        body: "Necesitamos al menos un nombre o apodo para armar el reporte."
+      });
+
+      const list = JSON.parse(localStorage.getItem("infiel_cases_queue_v2") || "[]");
+      list.unshift({ partnerName: name, age, notes, verdict: "En espera de solicitudes · Revisión IA pendiente", ts: Date.now() });
+      localStorage.setItem("infiel_cases_queue_v2", JSON.stringify(list));
+
+      openPop({
+        badge: "⏳ ANALIZANDO",
+        title: "Cargando reporte de " + name + "...",
+        body: "Organizando señales y preparando tu expediente confidencial."
+      });
+
+      setTimeout(() => {
+        openPop({
+          badge: "🎉 REPORTE ENVIADO",
+          title: "Listo, tu reporte ha sido enviado",
+          body: "Crea tu cuenta para no perderte de los resultados y ver cuando la revisión esté lista.",
+          buttons: [
+            {
+              label: "Crear mi cuenta",
+              primary: true,
+              onClick: () => {
+                const strip = document.querySelector(".inf-auth-strip");
+                if (strip) { strip.style.display = "block"; strip.scrollIntoView({ behavior: "smooth" }); }
+              }
+            },
+            { label: "Cerrar", primary: false }
+          ]
+        });
+      }, 1400);
+    };
+  };
+
+  const run = () => { mountLanding(); hideTechNoise(); };
+  new MutationObserver(run).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(run, 200);
+  setTimeout(run, 900);
+})();
+</script>
 </body></html>
