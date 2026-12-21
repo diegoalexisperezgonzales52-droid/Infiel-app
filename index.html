@@ -127,6 +127,29 @@
         </div>
       </div>
 
+      
+      <div class="pay-box" style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:10px">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+          <b>Comprobante de pago y atención al cliente</b>
+          <span class="tag">WhatsApp: +51 917472618</span>
+        </div>
+        <div class="sub" style="margin:5px 0 10px">Sube la captura de tu Yape para verificar el monto y enviarla a atención al cliente.</div>
+        <div class="row2">
+          <div class="field"><label for="payRef">N° de operación Yape (opcional)</label><input id="payRef" type="text" maxlength="40" placeholder="Ej. 00481923" /></div>
+          <div class="field"><label for="payNick">Tu apodo / contacto</label><input id="payNick" type="text" maxlength="60" placeholder="Ej. @usuario" /></div>
+        </div>
+        <div class="field">
+          <label for="payFile">Captura de pago Yape (JPG / PNG / WEBP)</label>
+          <input id="payFile" type="file" accept="image/*" />
+          <img id="payPrev" style="width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid var(--border);background:#05070d;margin-top:8px;display:none" alt="Vista previa comprobante Yape" />
+        </div>
+        <div class="actions">
+          <button id="sendPayBtn" class="btn" type="button">Enviar registro de pago</button>
+          <button id="waBtn" class="btn violet" type="button">Abrir WhatsApp</button>
+        </div>
+        <div id="payStatus" class="alert"><span id="payStatusTxt"></span></div>
+      </div>
+
       <div id="vipLockedView" class="item">
         <b>Sala VIP bloqueada</b>
         <div class="sub" style="margin:6px 0 0">Paga por Yape al <b>944298530</b> (Diego Alexis Pérez Gonzáles), envía tu comprobante y activa tu pase con el comando <code>/vip TU-CODIGO</code>.</div>
