@@ -522,4 +522,21 @@ $("#sendPayBtn")?.addEventListener("click",async()=>{
   payMsg("ok",`Registro guardado (${rec.id}). Toca "Abrir WhatsApp" para mandar tu captura al 917472618.`);
 });
 
+
+async function checkApiWithTimeout(baseUrl, ms = 6000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(`${baseUrl.replace(/\/$/, "")}/health`, {
+      signal: ctrl.signal,
+      cache: "no-store"
+    });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 </script></body></html>
