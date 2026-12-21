@@ -223,10 +223,10 @@
       </div>
     </section>
 
-    <div class="foot"><span class="wm-tag">© Diego Pérez · Yape 944298530</span><a id="panelA" href="https://infiel-app.onrender.com/panel" target="_blank" rel="noopener">Abrir /panel →</a></div>
+    <div class="foot"><span class="wm-tag">© Diego Pérez · Yape 944298530</span><a id="panelA" href="https://infiel-api.onrender.com/panel" target="_blank" rel="noopener">Abrir /panel →</a></div>
   </main></div>
 <script>
-const DEF="https://infiel-app.onrender.com",K_H="infiel_h",K_A="infiel_a",K_D="infiel_d",K_V="infiel_vip",K_R="infiel_replies",K_VIP_OK="infiel_vip_ok",K_VIP_CODE="infiel_vip_code";const K_VIP_PRICE="infiel_vip_price";
+const DEF="https://infiel-api.onrender.com",K_H="infiel_h",K_A="infiel_a",K_D="infiel_d",K_V="infiel_vip",K_R="infiel_replies",K_VIP_OK="infiel_vip_ok",K_VIP_CODE="infiel_vip_code";const K_VIP_PRICE="infiel_vip_price";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const api=()=>((localStorage.getItem(K_A)||DEF).trim().replace(/\/+$/,""))||DEF;
 const vipExpected=()=>((localStorage.getItem(K_VIP_CODE)||"DAPG-VIP").trim().toUpperCase())||"DAPG-VIP";
@@ -442,9 +442,9 @@ async function ping(){
   if (txt) txt.textContent = "Despertando...";
   const t0 = performance.now();
   const ctrl = new AbortController();
-  const tm = setTimeout(() => ctrl.abort(), 8000);
+  const tm = setTimeout(() => ctrl.abort(), 25000);
   try {
-    const base = (typeof api === "function" ? api() : "https://infiel-app.onrender.com").replace(/\/$/, "");
+    const base = (typeof api === "function" ? api() : "https://infiel-api.onrender.com").replace(/\/$/, "");
     const r = await fetch(`${base}/health`, { signal: ctrl.signal, cache: "no-store" });
     if (lat) lat.textContent = Math.round(performance.now() - t0) + " ms";
     if (pill) pill.className = r.ok ? "pill ok" : "pill err";
