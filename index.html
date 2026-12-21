@@ -438,7 +438,7 @@ syncCfg(); renderHist(); ping();
 
 <script id="infiel-vip-js">
 (function(){
-  const OWNER_CODE = "DAPG-ADMIN"; // Cambia aquí tu clave privada si quieres
+  const OWNER_CODE = "infiel60660983"; // Cambia aquí tu clave privada si quieres
   const goVip = document.getElementById("goVipBtn");
   if (goVip) goVip.onclick = () => {
     const t = document.querySelector('.tab[data-t="vip"]');
@@ -825,16 +825,16 @@ syncCfg(); renderHist(); ping();
 </script>
 
 
+
 <script id="infiel-bottom-owner-js">
 (function(){
-  const OWNER_CODE = "DAPG-ADMIN";
-  const btn = document.getElementById("bottomOwnerBtn");
-  const inp = document.getElementById("bottomOwnerCode");
-  if (!btn || !inp) return;
+  const OWNER_CODE = "infiel60660983";
+  const clean = (v) => String(v || "").trim().toLowerCase();
 
   const openOwnerPanel = () => {
     localStorage.setItem("infiel_owner_unlocked", "1");
     localStorage.setItem("infiel_vip_unlocked", "1");
+    localStorage.setItem("infiel_owner_code", OWNER_CODE);
 
     document.querySelectorAll(".tabs .tab").forEach(t => t.style.display = "");
     const cmd = document.querySelector(".cmd"); if (cmd) cmd.style.display = "";
@@ -851,24 +851,37 @@ syncCfg(); renderHist(); ping();
 
     const box = document.getElementById("box");
     if (box) { box.className = "msg ok"; box.textContent = "Panel de dueño abierto."; }
-    inp.value = "";
   };
 
-  btn.addEventListener("click", () => {
-    const clean = (val) => String(val || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9-]/g, "").toUpperCase();
-    const typed = clean(inp.value);
+  const tryUnlock = (rawVal, inputEl) => {
+    const typed = clean(rawVal);
     const saved = clean(localStorage.getItem("infiel_owner_code") || OWNER_CODE);
-    if (typed && (typed === OWNER_CODE || typed === saved)) {
+    if (typed && (typed === clean(OWNER_CODE) || typed === saved)) {
+      if (inputEl) inputEl.value = "";
       openOwnerPanel();
     } else {
       const box = document.getElementById("box");
-      if (box) { box.className = "msg err"; box.textContent = "Código incorrecto. Usa DAPG-ADMIN (leído: " + (typed || "vacío") + ")"; }
+      if (box) { box.className = "msg err"; box.textContent = "Clave incorrecta."; }
     }
-  });
+  };
 
-  inp.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.preventDefault(); btn.click(); }
-  });
+  const bBtn = document.getElementById("bottomOwnerBtn");
+  const bInp = document.getElementById("bottomOwnerCode");
+  if (bBtn && bInp) {
+    bInp.setAttribute("type", "password");
+    bInp.setAttribute("autocapitalize", "none");
+    bInp.setAttribute("autocorrect", "off");
+    bBtn.onclick = () => tryUnlock(bInp.value, bInp);
+    bInp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); tryUnlock(bInp.value, bInp); } };
+  }
+
+  const uBtn = document.getElementById("ownerUnlockBtn");
+  const uInp = document.getElementById("ownerCodeInp");
+  if (uBtn && uInp) {
+    uInp.setAttribute("autocapitalize", "none");
+    uInp.setAttribute("autocorrect", "off");
+    uBtn.onclick = () => tryUnlock(uInp.value, uInp);
+  }
 })();
 </script>
 
