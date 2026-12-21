@@ -444,13 +444,16 @@ async function ping(){
   const ctrl = new AbortController();
   const tm = setTimeout(() => ctrl.abort(), 25000);
   try {
-    const base = (typeof api === "function" ? api() : "https://infiel-api.onrender.com").replace(/\/$/, "");
+    const raw = (typeof api === "function" ? api() : "https://infiel-api.onrender.com") || "https://infiel-api.onrender.com";
+    const base = String(raw).trim().replace(/\/+$/, "");
     const r = await fetch(`${base}/health`, { signal: ctrl.signal, cache: "no-store" });
-    if (lat) lat.textContent = Math.round(performance.now() - t0) + " ms";
+    const ms = Math.round(performance.now() - t0);
+    if (lat) lat.textContent = ms + " ms";
     if (pill) pill.className = r.ok ? "pill ok" : "pill err";
     if (txt) txt.textContent = r.ok ? "API + DB Online" : "HTTP " + r.status;
-  } catch {
-    if (lat) lat.textContent = "timeout";
+  } catch (err) {
+    const ms = Math.round(performance.now() - t0);
+    if (lat) lat.textContent = (err && err.name === "AbortError") ? "timeout" : (ms + " ms");
     if (pill) pill.className = "pill err";
     if (txt) txt.textContent = "Offline";
   } finally {
