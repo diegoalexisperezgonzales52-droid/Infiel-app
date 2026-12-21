@@ -103,6 +103,8 @@
       <div id="payValue" style="font-size:20px;font-weight:800">944 298 530</div>
       <div id="payNote" style="font-size:12px;color:var(--mut)"></div>
       <button id="copyPayBtn" class="btn sec" type="button" style="margin-top:8px">Copiar dato</button>
+      <button id="copySumBtn" class="btn sec" type="button" style="margin-top:8px;margin-left:6px">Copiar resumen</button>
+      <canvas id="qrCanvas" width="140" height="140" style="display:block;margin-top:10px;border-radius:10px;background:#fff;padding:6px"></canvas>
     </div>
     <div class="grid2">
       <div><label>Referencia</label><input id="payRef" placeholder="OP-12345" /></div>
@@ -119,6 +121,7 @@
     <div class="grid2" style="margin-bottom:8px">
       <input id="admSearch" placeholder="Buscar..." />
       <select id="admSort"><option value="new">Recientes</option><option value="name">Nombre A-Z</option></select>
+    <select id="admFilter" style="margin-top:8px"><option value="all">Todas las prioridades</option><option value="vip">VIP</option><option value="alta">Alta</option><option value="normal">Normal</option></select>
     </div>
     <div class="actions" style="grid-template-columns:repeat(3,1fr)">
       <button id="loadCasesBtn" class="btn" type="button">Cargar Neon</button>
@@ -268,4 +271,46 @@ $("#exportJsonBtn").onclick=()=>{ const a=document.createElement("a"); a.href=UR
 
 syncCfg(); renderHist(); ping();
 </script>
+
+<script>
+(function(){
+  const drawQr = () => {
+    const cv = document.getElementById("qrCanvas");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const val = (document.getElementById("payValue")?.textContent || "DAPG").trim();
+    ctx.fillStyle = "#fff"; ctx.fillRect(0,0,140,140);
+    ctx.fillStyle = "#0b0918";
+    let h = 2166136261;
+    for (let i=0;i<val.length;i++){ h ^= val.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const cells = 15, pad = 10, size = Math.floor((140 - pad*2)/cells);
+    for (let y=0;y<cells;y++) for (let x=0;x<cells;x++){
+      const bit = ((h >>> ((x*3+y*7)%24)) ^ (x*y + y)) & 1;
+      if (bit) ctx.fillRect(pad + x*size, pad + y*size, size-1, size-1);
+    }
+  };
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".pay-card, .plan-card, [data-t='vip']")) setTimeout(drawQr, 30);
+  });
+  const copySum = document.getElementById("copySumBtn");
+  if (copySum) copySum.onclick = async () => {
+    const txt = `${document.getElementById("payBadge")?.textContent||""}: ${document.getElementById("payValue")?.textContent||""} (${document.getElementById("payNote")?.textContent||""})`;
+    try{ await navigator.clipboard.writeText(txt); }catch{}
+    const b = document.getElementById("box"); if(b){ b.className="msg ok"; b.textContent="Copiado: "+txt; }
+  };
+  const admFilter = document.getElementById("admFilter");
+  const loadBtn = document.getElementById("loadCasesBtn");
+  if (admFilter && loadBtn) {
+    admFilter.onchange = () => {
+      const f = admFilter.value;
+      document.querySelectorAll("#adminList .item").forEach(el => {
+        if (f === "all") return el.style.display = "";
+        el.style.display = el.textContent.toLowerCase().includes("["+f+"]") ? "" : "none";
+      });
+    };
+  }
+  setTimeout(drawQr, 200);
+})();
+</script>
+
 </body></html>
