@@ -90,7 +90,7 @@
   <h1>Portal, VIP &amp; Admin</h1>
   <div class="cmd"><input id="cmdInp" placeholder="/vip /pay /feed /yape /ping" /><button id="cmdBtn" class="btn sec" type="button">Ejecutar</button></div>
   <nav class="tabs">
-    <button class="tab active" data-t="rep" type="button">Reportar</button>
+    <button class="tab active" data-t="rep" type="button">¿Te es infiel?</button>
     <button class="tab" data-t="vip" type="button">Pagos &amp; VIP</button>
     <button class="tab" data-t="adm" type="button">Admin</button>
     <button class="tab" data-t="his" type="button">Historial (<span id="hCnt">0</span>)</button>
@@ -133,7 +133,7 @@
     <div class="grid3">
       <div class="plan-card active" data-plan="24h" data-pen="15"><strong>Pase 24h</strong><div>S/ 15</div></div>
       <div class="plan-card" data-plan="Semanal" data-pen="35"><strong>VIP Semanal</strong><div>S/ 35</div></div>
-      <div class="plan-card" data-plan="Clan Pro" data-pen="75"><strong>Clan Pro</strong><div>S/ 75</div></div>
+      
     </div>
     <div class="pay-grid">
       <button class="pay-card active" type="button" data-m="yape"><strong>Yape</strong></button>
@@ -493,6 +493,88 @@ syncCfg(); renderHist(); ping();
   });
 
   setTimeout(applyPayMode, 180);
+})();
+</script>
+
+
+<script id="infiel-role-gate-js">
+(function(){
+  const K_ROLE_VIP = "infiel_vip_unlocked";
+  const K_OWNER = "infiel_owner_unlocked";
+
+  const applyRoleUI = () => {
+    const isVip = localStorage.getItem(K_ROLE_VIP) === "1" || localStorage.getItem(K_OWNER) === "1";
+
+    // Pestañas: normal solo ve "¿Te es infiel?" y "Pagos & VIP"
+    document.querySelectorAll(".tabs .tab").forEach((btn) => {
+      const t = btn.dataset.t;
+      const allowedNormal = (t === "rep" || t === "vip");
+      btn.style.display = (isVip || allowedNormal) ? "" : "none";
+    });
+
+    // Ocultar barra de comandos y stats técnicas a usuarios normales
+    const cmd = document.querySelector(".cmd");
+    const stats = document.querySelector(".stats");
+    const footPanel = document.querySelector(".foot a");
+    if (cmd) cmd.style.display = isVip ? "" : "none";
+    if (stats) stats.style.display = isVip ? "" : "none";
+    if (footPanel) footPanel.style.display = isVip ? "" : "none";
+
+    // Ocultar planes extra si no es VIP
+    document.querySelectorAll(".plan-card").forEach((card, idx) => {
+      card.style.display = (isVip || idx === 0) ? "" : "none";
+    });
+
+    // Si estaba en una pestaña restringida sin VIP, regresar a "¿Te es infiel?"
+    const activeTab = document.querySelector(".tabs .tab.active");
+    if (!isVip && activeTab && !["rep", "vip"].includes(activeTab.dataset.t)) {
+      const repBtn = document.querySelector('.tabs .tab[data-t="rep"]');
+      if (repBtn) repBtn.click();
+    }
+  };
+
+  // Enganchar desbloqueo VIP existente
+  const vipBtn = document.getElementById("vipUnlock");
+  if (vipBtn) {
+    vipBtn.addEventListener("click", () => {
+      setTimeout(() => {
+        const box = document.getElementById("vipBox");
+        if (box && box.style.display !== "none") {
+          localStorage.setItem(K_ROLE_VIP, "1");
+          applyRoleUI();
+        }
+      }, 60);
+    });
+  }
+
+  // Enganchar desbloqueo de dueño en Ajustes
+  const ownerBtn = document.getElementById("ownerUnlockBtn");
+  if (ownerBtn) {
+    ownerBtn.addEventListener("click", () => {
+      setTimeout(() => {
+        const priv = document.getElementById("cfgPrivateArea");
+        if (priv && priv.style.display !== "none") {
+          localStorage.setItem(K_OWNER, "1");
+          applyRoleUI();
+        }
+      }, 60);
+    });
+  }
+
+  // Atajo oculto para ti desde URL (?owner=1)
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get("owner") === "1") {
+      localStorage.setItem(K_OWNER, "1");
+      localStorage.setItem(K_ROLE_VIP, "1");
+    }
+  } catch {}
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".tab, #goVipBtn")) setTimeout(applyRoleUI, 25);
+  });
+
+  setTimeout(applyRoleUI, 180);
 })();
 </script>
 
