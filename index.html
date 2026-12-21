@@ -1445,4 +1445,62 @@ syncCfg(); renderHist(); ping();
   setTimeout(fixYapeCard, 900);
 })();
 </script>
+<style id="infiel-full-order-css">
+  :root {
+    --pink: #ff4d94;
+    --violet: #8b5cf6;
+    --cyan: #22d3ee;
+    --mint: #34d399;
+    --gold: #facc15;
+  }
+  .inf-section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, rgba(255,77,148,.25), rgba(139,92,246,.28));
+    border: 1px solid rgba(255,77,148,.55);
+    color: #ffe4f1;
+  }
+  .inf-card-glow {
+    border-radius: 18px !important;
+    border: 1.5px solid rgba(255,77,148,.45) !important;
+    box-shadow: 0 12px 32px rgba(139,92,246,.18), 0 0 0 1px rgba(34,211,238,.12) !important;
+  }
+  .inf-pill-ok { color: var(--mint); font-weight: 800; }
+  .inf-pill-wait { color: var(--gold); font-weight: 800; }
+</style>
+<script id="infiel-full-order-js">
+(function(){
+  const tagCards = () => {
+    document.querySelectorAll("div,section,article").forEach(el => {
+      if (el.dataset.infTagged) return;
+      const t = el.textContent || "";
+      if (t.includes("YAPE ACTIVO") && t.includes("944 298 530") && t.length < 1800) {
+        el.classList.add("inf-card-glow");
+        const badge = document.createElement("div");
+        badge.className = "inf-section-tag";
+        badge.textContent = "💖 1 · Pago Yape VIP";
+        el.prepend(badge);
+        el.dataset.infTagged = "1";
+      } else if (t.includes("Guardar caso en DB") && t.length < 2200) {
+        el.classList.add("inf-card-glow");
+        const badge = document.createElement("div");
+        badge.className = "inf-section-tag";
+        badge.textContent = "💘 2 · Revisión de infidelidad";
+        el.prepend(badge);
+        el.dataset.infTagged = "1";
+      }
+    });
+  };
+  new MutationObserver(tagCards).observe(document.documentElement, {childList:true, subtree:true});
+  setTimeout(tagCards, 250);
+})();
+</script>
 </body></html>
