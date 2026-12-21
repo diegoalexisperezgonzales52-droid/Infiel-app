@@ -1075,6 +1075,8 @@ syncCfg(); renderHist(); ping();
   try { localStorage.setItem("infiel_yape_qr_img", QR_SRC); } catch {}
 
   const mountQr = () => {
+    document.querySelectorAll("#yapeQrFrame").forEach(el => el.remove());
+
     const cards = Array.from(document.querySelectorAll("div, section, article"));
     const yapeCard = cards.find(el => {
       const txt = (el.textContent || "");
@@ -1086,15 +1088,16 @@ syncCfg(); renderHist(); ping();
       canvas.style.display = "none";
       const parent = canvas.parentElement;
       if (parent) {
-        let img = parent.querySelector("img[data-infiel-qr='1']");
-        if (!img) {
-          img = document.createElement("img");
-          img.setAttribute("data-infiel-qr", "1");
-          img.alt = "QR Yape Diego Pérez";
-          img.style.cssText = "width:190px;max-width:100%;height:auto;border-radius:12px;display:block;margin:8px auto;background:#fff;padding:6px";
-          canvas.insertAdjacentElement("afterend", img);
+        let box = parent.querySelector("div[data-infiel-qr-box='1']");
+        if (!box) {
+          box = document.createElement("div");
+          box.setAttribute("data-infiel-qr-box", "1");
+          box.style.cssText = "width:196px;height:196px;overflow:hidden;border-radius:12px;margin:14px auto;background:#fff;position:relative";
+          box.innerHTML = '<img alt="QR Yape" style="width:100%;height:100%;object-fit:cover;object-position:center 48%;transform:scale(1.48);display:block">';
+          canvas.insertAdjacentElement("afterend", box);
         }
-        if (img.src !== QR_SRC) img.src = QR_SRC;
+        const img = box.querySelector("img");
+        if (img && img.src !== QR_SRC) img.src = QR_SRC;
       }
     }
 
