@@ -1092,8 +1092,8 @@ syncCfg(); renderHist(); ping();
         if (!box) {
           box = document.createElement("div");
           box.setAttribute("data-infiel-qr-box", "1");
-          box.style.cssText = "width:196px;height:196px;overflow:hidden;border-radius:12px;margin:14px auto;background:#fff;position:relative";
-          box.innerHTML = '<img alt="QR Yape" style="width:100%;height:100%;object-fit:cover;object-position:center 48%;transform:scale(1.48);display:block">';
+          box.style.cssText = "width:min(320px,92%);aspect-ratio:1/1;overflow:hidden;border-radius:14px;margin:14px auto;background:#fff;position:relative";
+          box.innerHTML = '<img alt="QR Yape" style="width:100%;height:100%;object-fit:cover;object-position:center 49%;transform:scale(1.34);display:block">';
           canvas.insertAdjacentElement("afterend", box);
         }
         const img = box.querySelector("img");
