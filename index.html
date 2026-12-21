@@ -2473,4 +2473,138 @@ syncCfg(); renderHist(); ping();
   setTimeout(addPhoneField, 700);
 })();
 </script>
+<style id="infiel-center-vip-css">
+  body.inf-centered-mode {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 100dvh !important;
+    padding: 18px 12px 72px !important;
+    box-sizing: border-box !important;
+  }
+  #infCleanLanding {
+    margin: auto !important;
+    width: min(520px, 100%) !important;
+  }
+  .inf-btn-vip-cta {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px 15px;
+    border: 0;
+    border-radius: 14px;
+    font-weight: 900;
+    font-size: 14px;
+    color: #1a092b;
+    cursor: pointer;
+    background: linear-gradient(90deg, #fde047, #fb7185, #c084fc);
+    box-shadow: 0 10px 26px rgba(251, 113, 133, .28);
+  }
+  .inf-vip-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 99998;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(9, 4, 22, .84);
+    backdrop-filter: blur(6px);
+  }
+  .inf-vip-sheet.open { display: flex; }
+  .inf-vip-sheet-card {
+    width: min(420px, 100%);
+    max-height: 88dvh;
+    overflow: auto;
+    border-radius: 22px;
+    padding: 18px;
+    color: #fff;
+    background: linear-gradient(160deg, #2e1065, #831843 70%, #1e1b4b);
+    border: 1.5px solid rgba(253, 224, 71, .65);
+  }
+  .inf-vip-sheet-card input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    margin-top: 8px;
+    border-radius: 11px;
+    border: 1px solid rgba(244, 114, 182, .6);
+    background: rgba(12, 6, 26, .92);
+    color: #fff;
+  }
+</style>
+<script id="infiel-center-vip-js">
+(function(){
+  const ensureVipSheet = () => {
+    if (document.getElementById("infVipSheet")) return;
+    const sheet = document.createElement("div");
+    sheet.id = "infVipSheet";
+    sheet.className = "inf-vip-sheet";
+    sheet.innerHTML = `
+      <div class="inf-vip-sheet-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <b>👑 Hacerme VIP · Yape</b>
+          <button type="button" id="infVipSheetClose" style="border:0;border-radius:10px;padding:6px 10px;background:#0f0720;color:#fff;cursor:pointer">Cerrar</button>
+        </div>
+        <div style="margin-top:10px;font-size:13px;color:#fde68a">
+          Yape: <b>944 298 530</b> · Titular: <b>Diego Pérez</b>
+        </div>
+        <input id="vipDigits3" maxlength="3" inputmode="numeric" placeholder="3 últimos dígitos del comprobante (ej. 482)">
+        <input id="vipNameQuick" placeholder="Tu nombre">
+        <input id="vipDescQuick" placeholder="Descripción corta (opcional)">
+        <button type="button" id="vipSendQuick" class="inf-btn-vip-cta" style="color:#fff;background:linear-gradient(90deg,#ec4899,#22c55e)">
+          Enviar comprobante y activar VIP
+        </button>
+        <div id="infVipSheetCode" style="margin-top:10px;font-size:12.5px;color:#86efac"></div>
+      </div>
+    `;
+    document.body.appendChild(sheet);
+    sheet.querySelector("#infVipSheetClose").onclick = () => sheet.classList.remove("open");
+    sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.classList.remove("open"); });
+  };
+
+  const syncLayout = () => {
+    document.body.classList.add("inf-centered-mode");
+    const shell = document.getElementById("infCleanLanding");
+    if (!shell) return;
+
+    const fields = shell.querySelector(".inf-landing-fields");
+    if (fields && !document.getElementById("infCouplePhone")) {
+      const age = document.getElementById("infCoupleAge");
+      const phone = document.createElement("input");
+      phone.id = "infCouplePhone";
+      phone.type = "tel";
+      phone.inputMode = "tel";
+      phone.placeholder = "Número de teléfono de tu pareja (ej. 944 298 530)";
+      if (age && age.nextSibling) fields.insertBefore(phone, age.nextSibling);
+      else fields.appendChild(phone);
+    }
+
+    if (!document.getElementById("infVipCtaBtn")) {
+      const vipBtn = document.createElement("button");
+      vipBtn.id = "infVipCtaBtn";
+      vipBtn.type = "button";
+      vipBtn.className = "inf-btn-vip-cta";
+      vipBtn.textContent = "👑 Hacerme VIP · Yape 944 298 530";
+      vipBtn.onclick = () => {
+        ensureVipSheet();
+        const sheet = document.getElementById("infVipSheet");
+        const last = JSON.parse(localStorage.getItem("inf_yape_v3") || "null");
+        if (last && last.code) {
+          sheet.querySelector("#infVipSheetCode").textContent = "Último código VIP: " + last.code;
+        }
+        sheet.classList.add("open");
+      };
+      const analyzeBtn = document.getElementById("infAnalyzeBtn");
+      if (analyzeBtn) analyzeBtn.insertAdjacentElement("afterend", vipBtn);
+      else shell.appendChild(vipBtn);
+    }
+  };
+
+  ensureVipSheet();
+  new MutationObserver(syncLayout).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(syncLayout, 150);
+  setTimeout(syncLayout, 700);
+})();
+</script>
 </body></html>
