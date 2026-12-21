@@ -59,7 +59,9 @@
     .foot a{color:#c4b5fd;text-decoration:none;font-weight:700}
     @media(max-width:700px){.tabs{grid-template-columns:repeat(3,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.yape-grid,.toolbar{grid-template-columns:1fr}}
     @media(max-width:440px){.row2{grid-template-columns:1fr}}
-  </style>
+      .pay-box{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:10px}
+    .pay-prev{width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid var(--border);background:#05070d;margin-top:8px;display:none}
+</style>
 </head>
 <body>
   <div class="fx"></div>
@@ -433,4 +435,66 @@ $("#f").onsubmit=async e=>{
   }catch{ alertBox("err","Error de red. Toca el estado y reintenta."); }
   finally{ $("#send").disabled=false; $("#send").textContent="Guardar caso en DB"; }
 };
+
+const WA_PHONE="51917472618",K_PAY="infiel_pay_logs";
+let payFileObj=null,payDataUrl="";
+const payMsg=(t,txt)=>{ const el=$("#payStatus"); if(!el)return; el.className="alert show "+t; $("#payStatusTxt").textContent=txt; };
+const getPayLogs=()=>{ try{return JSON.parse(localStorage.getItem(K_PAY)||"[]")}catch{return[]} };
+
+function buildWaText(){
+  const ref=($("#payRef")?.value||"").trim()||"Sin N° operación";
+  const nick=($("#payNick")?.value||"").trim()||"Cliente VIP";
+  const amt=typeof fmtPrice==="function"?fmtPrice():"S/ 10.00";
+  return [
+    "Hola Diego, envío mi comprobante de pago VIP (INFIEL):",
+    `- Cliente: ${nick}`,
+    `- Monto: ${amt}`,
+    `- Yape destino: 944298530 (Diego Alexis Pérez Gonzáles)`,
+    `- N° operación: ${ref}`,
+    payFileObj?`- Archivo adjunto: ${payFileObj.name}`:"- Archivo: adjuntar captura de Yape"
+  ].join("\n");
+}
+
+$("#payFile")?.addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0];
+  payFileObj=null; payDataUrl="";
+  const img=$("#payPrev");
+  if(!f){ if(img)img.style.display="none"; return; }
+  if(!f.type.startsWith("image/")){ payMsg("err","Selecciona una imagen válida (JPG, PNG o WEBP)."); return; }
+  if(f.size>6*1024*1024){ payMsg("err","La captura supera 6 MB; elige una imagen más liviana."); return; }
+  payFileObj=f;
+  const rd=new FileReader();
+  rd.onload=()=>{ payDataUrl=String(rd.result||""); if(img){img.src=payDataUrl;img.style.display="block";} payMsg("ok",`Captura cargada: ${f.name}. Ya puedes enviar el registro o abrir WhatsApp.`); };
+  rd.readAsDataURL(f);
+});
+
+$("#waBtn")?.addEventListener("click",async()=>{
+  const txt=buildWaText();
+  if(payFileObj && navigator.canShare && navigator.share){
+    try{
+      if(navigator.canShare({files:[payFileObj]})){
+        await navigator.share({title:"Comprobante Yape VIP",text:txt,files:[payFileObj]});
+        payMsg("ok","Menú de compartir abierto con la captura. Elige WhatsApp (917472618).");
+        return;
+      }
+    }catch(err){ if(err && err.name==="AbortError")return; }
+  }
+  const url=`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(txt)}`;
+  window.open(url,"_blank","noopener");
+  payMsg("info",payFileObj?"WhatsApp abierto con el mensaje. Si no adjuntó la foto sola, selecciónala desde galería.":"WhatsApp abierto a +51 917472618.");
+});
+
+$("#sendPayBtn")?.addEventListener("click",async()=>{
+  const ref=($("#payRef")?.value||"").trim();
+  const nick=($("#payNick")?.value||"").trim();
+  if(!payFileObj && !ref) return payMsg("err","Sube la captura de Yape o escribe el N° de operación.");
+  const amt=typeof fmtPrice==="function"?fmtPrice():"S/ 10.00";
+  const rec={id:"PAY-"+Date.now().toString(36).toUpperCase(),nick:nick||"Cliente VIP",ref:ref||"—",monto:amt,archivo:payFileObj?payFileObj.name:"sin_imagen",fecha:new Date().toLocaleString(),estado:"Pendiente de revisión"};
+  const logs=getPayLogs(); logs.unshift(rec); localStorage.setItem(K_PAY,JSON.stringify(logs.slice(0,100)));
+  try{
+    await fetch(api()+"/api/pagos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...rec,yape:"944298530",titular:"Diego Alexis Pérez Gonzáles",whatsapp:WA_PHONE})});
+  }catch{}
+  payMsg("ok",`Registro guardado (${rec.id}). Toca "Abrir WhatsApp" para mandar tu captura al 917472618.`);
+});
+
 </script></body></html>
