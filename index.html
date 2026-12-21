@@ -69,6 +69,20 @@
   }
 </style>
 
+
+<style id="infiel-panel-pro-css">
+  .pro-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+  .pro-kpi{background:#0b091a;border:1px solid #2d2654;border-radius:12px;padding:10px}
+  .pro-kpi span{display:block;font-size:11px;color:var(--mut,#9b95c4)}
+  .pro-kpi strong{font-size:18px}
+  .pro-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .pro-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .pro-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#1d173d;border:1px solid #44397d}
+  .qr-frame{margin-top:10px;padding:10px;border-radius:12px;background:#0b091a;border:1px solid #2d2654;text-align:center}
+  .qr-frame img{max-width:210px;width:100%;border-radius:10px;display:block;margin:0 auto}
+  @media (max-width:520px){.pro-grid{grid-template-columns:1fr}}
+</style>
+
 </head>
 <body>
 
@@ -193,6 +207,57 @@
     </div>
     <div id="adminList" style="margin-top:10px"></div>
 
+<div id="ownerProPanel" class="item" style="margin-top:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <strong>Panel Dueño Pro</strong>
+    <span class="pro-badge" id="proOwnerStatus">Modo dueño activo</span>
+  </div>
+
+  <div class="pro-grid">
+    <div class="pro-kpi"><span>Pendientes VIP</span><strong id="kpiPending">0</strong></div>
+    <div class="pro-kpi"><span>Confirmados VIP</span><strong id="kpiConfirmed">0</strong></div>
+    <div class="pro-kpi"><span>PINs guardados</span><strong id="kpiPins">0</strong></div>
+    <div class="pro-kpi"><span>Pagos extra</span><strong id="kpiExtraPay">OFF</strong></div>
+  </div>
+
+  <div class="pro-row">
+    <input id="vipAnnInp" type="text" placeholder="Aviso VIP arriba (opcional)" style="flex:1;min-width:180px" />
+    <button id="saveAnnBtn" class="btn sec" type="button">Guardar aviso</button>
+  </div>
+
+  <div class="pro-row">
+    <input id="manualPinPhone" type="text" placeholder="Número / nota para PIN" style="flex:1;min-width:140px" />
+    <input id="manualPinPage" type="text" placeholder="Nombre de página" style="flex:1;min-width:120px" />
+    <button id="genManualPinBtn" class="btn" type="button">Crear PIN corto</button>
+  </div>
+
+  <div class="pro-toolbar">
+    <input id="vipSearchInp" type="search" placeholder="Buscar tel, PIN o página..." style="flex:1;min-width:160px" />
+    <select id="vipStatusFilter">
+      <option value="all">Todos</option>
+      <option value="Pendiente">Pendientes</option>
+      <option value="Confirmado">Confirmados</option>
+      <option value="Rechazado">Rechazados</option>
+    </select>
+    <button id="refreshVipInboxBtn" class="btn sec" type="button">Actualizar</button>
+  </div>
+
+  <div id="vipInboxList" style="margin-top:8px"></div>
+
+  <div style="margin-top:10px">
+    <strong>PINs cortos persistentes</strong>
+    <div id="vipPinsList" style="margin-top:6px"></div>
+  </div>
+
+  <div class="pro-toolbar">
+    <button id="exportJsonBtn" class="btn sec" type="button">Exportar JSON</button>
+    <button id="importJsonBtn" class="btn sec" type="button">Importar JSON</button>
+    <button id="lockOwnerBtn" class="btn sec" type="button">Salir a vista normal</button>
+  </div>
+  <textarea id="jsonIoArea" rows="3" placeholder="Aquí sale o pega tu respaldo JSON..." style="display:none;margin-top:8px;font-size:11px"></textarea>
+</div>
+
+
 <div id="vipInboxSection" class="item" style="margin-top:12px">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
     <strong>Mensajes VIP (solicitudes y confirmación de PIN)</strong>
@@ -223,6 +288,18 @@
   </div>
 </div>
 <div id="cfgPrivateArea" style="display:none">
+
+<div id="qrOwnerBox" class="item" style="margin-top:10px">
+  <strong>QR de Yape (sin descarga)</strong>
+  <p style="margin:6px 0;color:var(--mut);font-size:12px">Sube tu imagen o pega un enlace directo del QR. Se muestra en Pagos &amp; VIP.</p>
+  <input id="qrFileInp" type="file" accept="image/*" />
+  <div class="pro-row">
+    <input id="qrUrlInp" type="url" placeholder="https://... enlace de imagen QR" style="flex:1;min-width:180px" />
+    <button id="saveQrUrlBtn" class="btn sec" type="button">Usar URL</button>
+    <button id="clearQrImgBtn" class="btn sec" type="button">Quitar QR</button>
+  </div>
+</div>
+
 
     <label>URL API</label><input id="apiInp" />
     <label>Token Admin (Bearer)</label><input id="tokInp" type="password" />
@@ -629,203 +706,6 @@ syncCfg(); renderHist(); ping();
 </script>
 
 
-<script id="infiel-vip-pins-js">
-(function(){
-  const K_REQ = "infiel_vip_requests_v1";
-  const K_PINS = "infiel_vip_pins_v1";
-  const K_QR_IMG = "infiel_yape_qr_img";
-  const K_MY_PIN = "infiel_my_vip_pin";
-  const K_ROLE_VIP = "infiel_vip_unlocked";
-
-  const readJson = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; } };
-  const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-  const esc = (x) => String(x || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-
-  const genShortPin = () => {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    const pins = readJson(K_PINS, []);
-    const used = new Set(pins.map(p => p.pin));
-    let pin = "";
-    for (let attempt = 0; attempt < 40; attempt++) {
-      pin = "";
-      for (let i = 0; i < 4; i++) pin += chars[Math.floor(Math.random() * chars.length)];
-      if (!used.has(pin)) break;
-    }
-    return pin;
-  };
-
-  const renderQrImage = () => {
-    const imgData = localStorage.getItem(K_QR_IMG);
-    const cv = document.getElementById("qrCanvas");
-    let imgEl = document.getElementById("yapeQrImgPreview");
-    if (!imgEl && cv && cv.parentNode) {
-      imgEl = document.createElement("img");
-      imgEl.id = "yapeQrImgPreview";
-      imgEl.alt = "QR Yape";
-      imgEl.style.cssText = "display:none;max-width:190px;width:100%;margin-top:10px;border-radius:12px;border:1px solid var(--line)";
-      cv.parentNode.insertBefore(imgEl, cv.nextSibling);
-    }
-    if (imgData && imgEl) {
-      imgEl.src = imgData;
-      imgEl.style.display = "block";
-      if (cv) cv.style.display = "none";
-    } else if (imgEl) {
-      imgEl.style.display = "none";
-      if (cv) cv.style.display = "block";
-    }
-  };
-
-  const renderMyPin = () => {
-    const box = document.getElementById("myPinBox");
-    const myPin = localStorage.getItem(K_MY_PIN);
-    if (!box) return;
-    if (myPin) {
-      box.style.display = "block";
-      box.innerHTML = `Tu PIN VIP guardado: <strong>${esc(myPin)}</strong> · Úsalo siempre para entrar.`;
-    }
-  };
-
-  const renderInbox = () => {
-    const listEl = document.getElementById("vipInboxList");
-    const pinsEl = document.getElementById("vipPinsList");
-    const reqs = readJson(K_REQ, []);
-    const pins = readJson(K_PINS, []);
-
-    if (listEl) {
-      listEl.innerHTML = reqs.length ? reqs.map(r => `
-        <div class="item" style="margin-bottom:8px">
-          <div><strong>${esc(r.phone || "Sin número")}</strong> · <span style="color:var(--acc2)">${esc(r.status)}</span></div>
-          <div style="font-size:12px;color:var(--mut)">Ref: ${esc(r.ref || "N/A")} · Página: ${esc(r.pageName || "No pidió")}</div>
-          <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            ${r.pin
-              ? `<span>PIN asignado: <strong>${esc(r.pin)}</strong></span>`
-              : `<button class="btn" type="button" data-confirm-req="${esc(r.id)}">Confirmar y dar PIN</button>`
-            }
-          </div>
-        </div>
-      `).join("") : `<div class="item">No hay solicitudes VIP todavía.</div>`;
-    }
-
-    if (pinsEl) {
-      pinsEl.innerHTML = pins.length ? pins.map(p => `
-        <div class="item" style="margin-bottom:6px;font-size:12px">
-          <strong>${esc(p.pin)}</strong> · Tel: ${esc(p.phone || "-")} · Página: ${esc(p.pageName || "-")}
-        </div>
-      `).join("") : `<div class="item" style="font-size:12px">Sin PINs generados aún.</div>`;
-    }
-  };
-
-  // Subir / borrar imagen QR en Ajustes
-  const qrInp = document.getElementById("qrFileInp");
-  if (qrInp) {
-    qrInp.addEventListener("change", () => {
-      const f = qrInp.files && qrInp.files[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        localStorage.setItem(K_QR_IMG, String(reader.result || ""));
-        renderQrImage();
-        const b = document.getElementById("box");
-        if (b) { b.className = "msg ok"; b.textContent = "QR de Yape actualizado."; }
-      };
-      reader.readAsDataURL(f);
-    });
-  }
-  const clearQrBtn = document.getElementById("clearQrImgBtn");
-  if (clearQrBtn) {
-    clearQrBtn.addEventListener("click", () => {
-      localStorage.removeItem(K_QR_IMG);
-      if (qrInp) qrInp.value = "";
-      renderQrImage();
-    });
-  }
-
-  // Enviar solicitud VIP desde usuario
-  const sendBtn = document.getElementById("sendVipReqBtn");
-  if (sendBtn) {
-    sendBtn.addEventListener("click", () => {
-      const phone = (document.getElementById("vipPhoneInp")?.value || "").trim();
-      const pageName = (document.getElementById("vipPageNameInp")?.value || "").trim();
-      const ref = (document.getElementById("payRef")?.value || "").trim();
-      if (!phone) {
-        const b = document.getElementById("box");
-        if (b) { b.className = "msg err"; b.textContent = "Ingresa tu WhatsApp/número para enviarlo."; }
-        return;
-      }
-      const reqs = readJson(K_REQ, []);
-      reqs.unshift({
-        id: "req_" + Date.now(),
-        phone,
-        pageName,
-        ref,
-        status: "Pendiente",
-        pin: ""
-      });
-      writeJson(K_REQ, reqs);
-      renderInbox();
-      const b = document.getElementById("box");
-      if (b) { b.className = "msg ok"; b.textContent = "Solicitud enviada. Cuando el dueño confirme, recibirás tu PIN corto."; }
-    });
-  }
-
-  // Confirmar solicitud y generar PIN corto persistente
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-confirm-req]");
-    if (!btn) return;
-    const id = btn.getAttribute("data-confirm-req");
-    const reqs = readJson(K_REQ, []);
-    const pins = readJson(K_PINS, []);
-    const target = reqs.find(r => r.id === id);
-    if (!target) return;
-
-    const pin = target.pin || genShortPin();
-    target.pin = pin;
-    target.status = "Confirmado";
-    writeJson(K_REQ, reqs);
-
-    if (!pins.some(p => p.pin === pin)) {
-      pins.unshift({ pin, phone: target.phone, pageName: target.pageName, at: new Date().toISOString() });
-      writeJson(K_PINS, pins);
-    }
-
-    localStorage.setItem(K_MY_PIN, pin);
-    renderInbox();
-    renderMyPin();
-    const b = document.getElementById("box");
-    if (b) { b.className = "msg ok"; b.textContent = `Confirmado. PIN corto guardado: ${pin}`; }
-  });
-
-  // Validar VIP aceptando tanto DAPG-VIP como cualquier PIN corto guardado
-  const vipUnlockBtn = document.getElementById("vipUnlock");
-  if (vipUnlockBtn) {
-    vipUnlockBtn.addEventListener("click", () => {
-      const code = (document.getElementById("vipCode")?.value || "").trim().toUpperCase();
-      const pins = readJson(K_PINS, []);
-      const validPin = pins.some(p => String(p.pin || "").toUpperCase() === code);
-      if (validPin || code === "DAPG-VIP") {
-        localStorage.setItem(K_ROLE_VIP, "1");
-        if (validPin) localStorage.setItem(K_MY_PIN, code);
-        const box = document.getElementById("vipBox");
-        if (box) { box.style.display = "block"; box.textContent = `VIP activo con clave: ${code}`; }
-        const b = document.getElementById("box");
-        if (b) { b.className = "msg ok"; b.textContent = "Acceso VIP concedido."; }
-        document.querySelectorAll(".tabs .tab").forEach(t => t.style.display = "");
-        const cmd = document.querySelector(".cmd"); if (cmd) cmd.style.display = "";
-        const stats = document.querySelector(".stats"); if (stats) stats.style.display = "";
-        renderMyPin();
-      }
-    }, true);
-  }
-
-  const refBtn = document.getElementById("refreshVipInboxBtn");
-  if (refBtn) refBtn.addEventListener("click", renderInbox);
-
-  setTimeout(() => { renderQrImage(); renderInbox(); renderMyPin(); }, 220);
-})();
-</script>
-
-
-
 <script id="infiel-bottom-owner-js">
 (function(){
   const OWNER_CODE = "infiel60660983.";
@@ -882,6 +762,310 @@ syncCfg(); renderHist(); ping();
     uInp.setAttribute("autocorrect", "off");
     uBtn.onclick = () => tryUnlock(uInp.value, uInp);
   }
+})();
+</script>
+
+
+<script id="infiel-panel-pro-js">
+(function(){
+  const K_REQ = "infiel_vip_requests_v1";
+  const K_PINS = "infiel_vip_pins_v1";
+  const K_QR_IMG = "infiel_yape_qr_img";
+  const K_MY_PIN = "infiel_my_vip_pin";
+  const K_ANN = "infiel_vip_announcement";
+  const K_EXTRA_PAY = "infiel_extra_pay_enabled";
+  const K_ROLE_VIP = "infiel_vip_unlocked";
+  const K_OWNER = "infiel_owner_unlocked";
+
+  const readJson = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; } };
+  const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const esc = (x) => String(x || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+  const notify = (ok, txt) => {
+    const b = document.getElementById("box");
+    if (b) { b.className = "msg " + (ok ? "ok" : "err"); b.textContent = txt; }
+  };
+
+  const genShortPin = () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const pins = readJson(K_PINS, []);
+    const used = new Set(pins.map(p => String(p.pin || "").toUpperCase()));
+    let pin = "";
+    for (let i = 0; i < 60; i++) {
+      pin = "";
+      for (let j = 0; j < 4; j++) pin += chars[Math.floor(Math.random() * chars.length)];
+      if (!used.has(pin)) break;
+    }
+    return pin;
+  };
+
+  const stripDownloadButtons = () => {
+    const payArea = document.getElementById("qrCanvas")?.closest(".item, section, div") || document;
+    payArea.querySelectorAll("a,button").forEach(el => {
+      const t = (el.textContent || "").trim().toLowerCase();
+      if (t.includes("descargar") || el.hasAttribute("download")) {
+        el.remove();
+      }
+    });
+  };
+
+  const renderQr = () => {
+    stripDownloadButtons();
+    const imgSrc = localStorage.getItem(K_QR_IMG) || "";
+    const cv = document.getElementById("qrCanvas");
+    let frame = document.getElementById("yapeQrFrame");
+    if (!frame && cv && cv.parentNode) {
+      frame = document.createElement("div");
+      frame.id = "yapeQrFrame";
+      frame.className = "qr-frame";
+      frame.innerHTML = '<img id="yapeQrImg" alt="QR Yape" /><div style="font-size:11px;color:var(--mut);margin-top:6px">Escanea y paga S/ 1.50 a Diego Pérez</div>';
+      cv.parentNode.insertBefore(frame, cv.nextSibling);
+    }
+    const img = document.getElementById("yapeQrImg");
+    if (imgSrc && frame && img) {
+      img.src = imgSrc;
+      frame.style.display = "block";
+      if (cv) cv.style.display = "none";
+    } else {
+      if (frame) frame.style.display = "none";
+      if (cv) cv.style.display = "block";
+    }
+  };
+
+  const renderAnnouncement = () => {
+    const txt = (localStorage.getItem(K_ANN) || "").trim();
+    const inp = document.getElementById("vipAnnInp");
+    if (inp && document.activeElement !== inp) inp.value = txt;
+    let bar = document.getElementById("vipAnnBanner");
+    if (!bar) {
+      const hero = document.querySelector(".vip-hero");
+      if (hero && hero.parentNode) {
+        bar = document.createElement("div");
+        bar.id = "vipAnnBanner";
+        bar.className = "item";
+        bar.style.cssText = "margin-bottom:10px;border-color:#ec4899;display:none";
+        hero.parentNode.insertBefore(bar, hero);
+      }
+    }
+    if (bar) {
+      bar.style.display = txt ? "block" : "none";
+      bar.innerHTML = "📢 <strong>Aviso VIP:</strong> " + esc(txt);
+    }
+  };
+
+  const renderProPanel = () => {
+    const reqs = readJson(K_REQ, []);
+    const pins = readJson(K_PINS, []);
+    const extraOn = localStorage.getItem(K_EXTRA_PAY) === "1";
+
+    const kPend = document.getElementById("kpiPending");
+    const kConf = document.getElementById("kpiConfirmed");
+    const kPins = document.getElementById("kpiPins");
+    const kExtra = document.getElementById("kpiExtraPay");
+    if (kPend) kPend.textContent = String(reqs.filter(r => r.status === "Pendiente").length);
+    if (kConf) kConf.textContent = String(reqs.filter(r => r.status === "Confirmado").length);
+    if (kPins) kPins.textContent = String(pins.length);
+    if (kExtra) kExtra.textContent = extraOn ? "ON" : "OFF";
+
+    const q = (document.getElementById("vipSearchInp")?.value || "").trim().toLowerCase();
+    const st = document.getElementById("vipStatusFilter")?.value || "all";
+
+    const filtered = reqs.filter(r => {
+      const matchSt = st === "all" || r.status === st;
+      const hay = `${r.phone || ""} ${r.pageName || ""} ${r.pin || ""} ${r.ref || ""}`.toLowerCase();
+      return matchSt && (!q || hay.includes(q));
+    });
+
+    const listEl = document.getElementById("vipInboxList");
+    if (listEl) {
+      listEl.innerHTML = filtered.length ? filtered.map(r => `
+        <div class="item" style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <strong>${esc(r.phone || "Sin número")}</strong>
+            <span class="pro-badge">${esc(r.status || "Pendiente")}</span>
+          </div>
+          <div style="font-size:12px;color:var(--mut);margin-top:4px">
+            Ref: ${esc(r.ref || "-")} · Página: ${esc(r.pageName || "No pidió")}
+            ${r.pin ? ` · PIN: <strong>${esc(r.pin)}</strong>` : ""}
+          </div>
+          <div class="pro-row">
+            ${!r.pin ? `<button class="btn" type="button" data-act="confirm" data-id="${esc(r.id)}">Confirmar + PIN</button>` : `<button class="btn sec" type="button" data-copy="${esc(r.pin)}">Copiar PIN</button>`}
+            <button class="btn sec" type="button" data-copy="${esc(r.phone || "")}">Copiar tel</button>
+            <button class="btn sec" type="button" data-act="reject" data-id="${esc(r.id)}">Rechazar</button>
+            <button class="btn sec" type="button" data-act="del" data-id="${esc(r.id)}">Borrar</button>
+          </div>
+        </div>
+      `).join("") : '<div class="item">Sin solicitudes con ese filtro.</div>';
+    }
+
+    const pinsEl = document.getElementById("vipPinsList");
+    if (pinsEl) {
+      pinsEl.innerHTML = pins.length ? pins.map(p => `
+        <div class="item" style="margin-bottom:6px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div><strong>${esc(p.pin)}</strong> · ${esc(p.phone || "-")} · ${esc(p.pageName || "-")}</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn sec" type="button" data-copy="${esc(p.pin)}">Copiar</button>
+            <button class="btn sec" type="button" data-del-pin="${esc(p.pin)}">Quitar</button>
+          </div>
+        </div>
+      `).join("") : '<div class="item" style="font-size:12px">Aún no hay PINs guardados.</div>';
+    }
+  };
+
+  // Subir QR desde archivo
+  document.getElementById("qrFileInp")?.addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      localStorage.setItem(K_QR_IMG, String(rd.result || ""));
+      renderQr();
+      notify(true, "QR de Yape guardado desde imagen.");
+    };
+    rd.readAsDataURL(f);
+  });
+
+  // Guardar QR desde URL
+  document.getElementById("saveQrUrlBtn")?.addEventListener("click", () => {
+    const url = (document.getElementById("qrUrlInp")?.value || "").trim();
+    if (!url) return notify(false, "Pega primero la URL de tu QR.");
+    localStorage.setItem(K_QR_IMG, url);
+    renderQr();
+    notify(true, "QR de Yape actualizado por URL.");
+  });
+
+  // Quitar QR
+  document.getElementById("clearQrImgBtn")?.addEventListener("click", () => {
+    localStorage.removeItem(K_QR_IMG);
+    const f = document.getElementById("qrFileInp"); if (f) f.value = "";
+    const u = document.getElementById("qrUrlInp"); if (u) u.value = "";
+    renderQr();
+    notify(true, "QR personalizado quitado.");
+  });
+
+  // Guardar aviso VIP
+  document.getElementById("saveAnnBtn")?.addEventListener("click", () => {
+    const v = (document.getElementById("vipAnnInp")?.value || "").trim();
+    localStorage.setItem(K_ANN, v);
+    renderAnnouncement();
+    notify(true, "Aviso VIP actualizado.");
+  });
+
+  // Crear PIN corto manual
+  document.getElementById("genManualPinBtn")?.addEventListener("click", () => {
+    const phone = (document.getElementById("manualPinPhone")?.value || "").trim() || "Manual";
+    const pageName = (document.getElementById("manualPinPage")?.value || "").trim() || "-";
+    const pin = genShortPin();
+    const pins = readJson(K_PINS, []);
+    pins.unshift({ pin, phone, pageName, at: new Date().toISOString() });
+    writeJson(K_PINS, pins);
+    localStorage.setItem(K_MY_PIN, pin);
+    renderProPanel();
+    notify(true, "PIN corto creado: " + pin);
+  });
+
+  // Delegación de acciones
+  document.addEventListener("click", async (e) => {
+    const copyBtn = e.target.closest("[data-copy]");
+    if (copyBtn) {
+      const txt = copyBtn.getAttribute("data-copy") || "";
+      try { await navigator.clipboard.writeText(txt); } catch {}
+      notify(true, "Copiado: " + txt);
+      return;
+    }
+
+    const delPin = e.target.closest("[data-del-pin]");
+    if (delPin) {
+      const pin = delPin.getAttribute("data-del-pin");
+      writeJson(K_PINS, readJson(K_PINS, []).filter(x => x.pin !== pin));
+      renderProPanel();
+      notify(true, "PIN eliminado: " + pin);
+      return;
+    }
+
+    const actBtn = e.target.closest("[data-act]");
+    if (!actBtn) return;
+    const act = actBtn.getAttribute("data-act");
+    const id = actBtn.getAttribute("data-id");
+    const reqs = readJson(K_REQ, []);
+    const pins = readJson(K_PINS, []);
+    const item = reqs.find(r => r.id === id);
+    if (!item) return;
+
+    if (act === "confirm") {
+      const pin = item.pin || genShortPin();
+      item.pin = pin;
+      item.status = "Confirmado";
+      if (!pins.some(p => p.pin === pin)) {
+        pins.unshift({ pin, phone: item.phone, pageName: item.pageName, at: new Date().toISOString() });
+        writeJson(K_PINS, pins);
+      }
+      localStorage.setItem(K_MY_PIN, pin);
+      writeJson(K_REQ, reqs);
+      notify(true, "Confirmado. PIN asignado: " + pin);
+    } else if (act === "reject") {
+      item.status = "Rechazado";
+      writeJson(K_REQ, reqs);
+      notify(true, "Solicitud marcada como rechazada.");
+    } else if (act === "del") {
+      writeJson(K_REQ, reqs.filter(r => r.id !== id));
+      notify(true, "Solicitud eliminada.");
+    }
+    renderProPanel();
+  });
+
+  // Exportar / Importar / Salir
+  document.getElementById("exportJsonBtn")?.addEventListener("click", () => {
+    const area = document.getElementById("jsonIoArea");
+    if (!area) return;
+    area.style.display = "block";
+    area.value = JSON.stringify({
+      requests: readJson(K_REQ, []),
+      pins: readJson(K_PINS, []),
+      announcement: localStorage.getItem(K_ANN) || "",
+      extraPay: localStorage.getItem(K_EXTRA_PAY) === "1"
+    }, null, 2);
+    notify(true, "JSON listo para copiar.");
+  });
+
+  document.getElementById("importJsonBtn")?.addEventListener("click", () => {
+    const area = document.getElementById("jsonIoArea");
+    if (!area) return;
+    area.style.display = "block";
+    try {
+      const d = JSON.parse(area.value || "{}");
+      if (Array.isArray(d.requests)) writeJson(K_REQ, d.requests);
+      if (Array.isArray(d.pins)) writeJson(K_PINS, d.pins);
+      if (typeof d.announcement === "string") localStorage.setItem(K_ANN, d.announcement);
+      if (typeof d.extraPay === "boolean") localStorage.setItem(K_EXTRA_PAY, d.extraPay ? "1" : "0");
+      renderProPanel();
+      renderAnnouncement();
+      notify(true, "Respaldo JSON importado.");
+    } catch {
+      notify(false, "JSON inválido.");
+    }
+  });
+
+  document.getElementById("lockOwnerBtn")?.addEventListener("click", () => {
+    localStorage.removeItem(K_OWNER);
+    localStorage.removeItem(K_ROLE_VIP);
+    location.reload();
+  });
+
+  ["vipSearchInp", "vipStatusFilter", "refreshVipInboxBtn"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener(id === "refreshVipInboxBtn" ? "click" : "input", renderProPanel);
+    el.addEventListener("change", renderProPanel);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".tab, .pay-card, #goVipBtn, #bottomOwnerBtn, #ownerUnlockBtn")) {
+      setTimeout(() => { renderQr(); renderProPanel(); renderAnnouncement(); }, 60);
+    }
+  });
+
+  setTimeout(() => { renderQr(); renderProPanel(); renderAnnouncement(); }, 250);
 })();
 </script>
 
