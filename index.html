@@ -491,12 +491,14 @@ $("#payFile")?.addEventListener("change",e=>{
   rd.readAsDataURL(f);
 });
 
-$("#waBtn")?.addEventListener("click",async()=>{
+$("#waBtn")?.addEventListener("click",()=>{
   const txt=buildWaText();
-  if(payFileObj && navigator.canShare && navigator.share){
-    try{
-      if(navigator.canShare({files:[payFileObj]})){
-        await navigator.share({title:"Comprobante Yape VIP",text:txt,files:[payFileObj]});
+  const url="https://wa.me/51917472618?text="+encodeURIComponent(txt);
+  window.open(url,"_blank","noopener,noreferrer");
+  if(typeof payMsg==="function"){
+    payMsg("ok","Abriendo chat directo con +51 917472618. Si subiste captura, adjúntala desde tu galería.");
+  }
+});
         payMsg("ok","Menú de compartir abierto con la captura. Elige WhatsApp (917472618).");
         return;
       }
