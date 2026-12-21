@@ -1121,14 +1121,13 @@ syncCfg(); renderHist(); ping();
   const STORAGE_KEY = "infiel_vip_requests_v1";
 
   const FORMAL_LINES = [
-    "Los paneles VIP continuarán evolucionando con actualizaciones constantes en rendimiento, seguridad y experiencia de usuario.",
-    "Nuestro compromiso es mantener una interfaz rápida, clara y confiable tanto en dispositivos móviles como en escritorio.",
-    "En futuras etapas del proyecto, los usuarios y colaboradores podrán acceder a esquemas de ingresos y comisiones por referidos o gestión.",
-    "Cada solicitud registrada queda organizada para facilitar el control administrativo, la auditoría de códigos y el seguimiento de accesos.",
-    "Recomendamos conservar su código VIP en un lugar seguro y evitar compartir credenciales temporales con terceros.",
-    "Si desea proponer mejoras, nuevas funciones, integraciones o ajustes visuales, escríbenos directamente por nuestros canales oficiales.",
-    "Las sugerencias de la comunidad priorizan herramientas prácticas: métricas en tiempo real, respaldos y mayor automatización.",
-    "Gracias por confiar en el sistema; su panel VIP ya se encuentra listo para operar."
+    "Paso 1 — Registro del caso: anota nombres, alias, teléfonos y horarios sospechosos para armar el expediente de infidelidad.",
+    "Paso 2 — Evidencia y cronología: separa capturas, cambios de rutina, cuentas secundarias y contradicciones por fecha.",
+    "Paso 3 — Cruce de señales: contrasta historias repetidas con movimientos recientes antes de confrontar a la persona.",
+    "Paso 4 — Resguardo privado: conserva tu código VIP y evita exponer pruebas o datos sensibles en chats públicos.",
+    "Paso 5 — Seguimiento continuo: los paneles VIP seguirán mejorando con nuevas herramientas de análisis para casos de infidelidad.",
+    "Paso 6 — Futuro del sistema: en próximas etapas podrás recibir ingresos o comisiones por gestión y referidos como nosotros.",
+    "Paso 7 — Soporte y mejoras: si quieres nuevas funciones, reportes más claros o ajustes en el panel, escríbenos."
   ];
 
   const injectStyles = () => {
@@ -1352,6 +1351,70 @@ syncCfg(); renderHist(); ping();
   obs.observe(document.documentElement, { childList: true, subtree: true });
   setTimeout(mountQuickForm, 250);
   setTimeout(mountQuickForm, 900);
+})();
+</script>
+<script id="infiel-simple-pay-js">
+(function(){
+  const placeQuickFormUnderQr = () => {
+    const box = document.getElementById("vipQuickFormBox");
+    if (!box) return;
+
+    const cards = Array.from(document.querySelectorAll("div, section, article"));
+    const yapeCard = cards.find(el => {
+      const t = el.textContent || "";
+      return t.includes("YAPE ACTIVO") && t.includes("944 298 530");
+    });
+
+    if (!yapeCard) {
+      box.style.display = "none";
+      return;
+    }
+
+    const qrAnchor =
+      yapeCard.querySelector("[data-infiel-qr-box='1']") ||
+      yapeCard.querySelector("img[data-infiel-qr='1']") ||
+      yapeCard.querySelector("canvas");
+
+    if (!qrAnchor || !qrAnchor.parentElement) {
+      box.style.display = "none";
+      return;
+    }
+
+    if (box.parentElement !== qrAnchor.parentElement || box.previousElementSibling !== qrAnchor) {
+      qrAnchor.insertAdjacentElement("afterend", box);
+    }
+    box.style.display = "block";
+
+    // Ocultar controles viejos redundantes dentro de la tarjeta Yape
+    const hidePrefixes = [
+      "referencia",
+      "código vip",
+      "codigo vip",
+      "desbloquear vip",
+      "guardar comprobante",
+      "¿qué incluye el vip permanente",
+      "tu whatsapp / número",
+      "nombre para tu página",
+      "enviar solicitud vip al panel"
+    ];
+
+    yapeCard.querySelectorAll("div, label, button, hr").forEach(el => {
+      if (el === box || box.contains(el) || el.contains(box)) return;
+      if (el.contains(qrAnchor)) return;
+      const txt = (el.textContent || "").trim().toLowerCase();
+      if (!txt || txt.length > 260) return;
+      if (hidePrefixes.some(k => txt.startsWith(k) || txt === k)) {
+        el.style.display = "none";
+      }
+    });
+  };
+
+  const obs = new MutationObserver(() => placeQuickFormUnderQr());
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("click", () => setTimeout(placeQuickFormUnderQr, 80));
+  window.addEventListener("load", placeQuickFormUnderQr);
+  setTimeout(placeQuickFormUnderQr, 150);
+  setTimeout(placeQuickFormUnderQr, 700);
 })();
 </script>
 </body></html>
