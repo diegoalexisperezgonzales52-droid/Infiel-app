@@ -159,7 +159,25 @@
       <button id="vipUnlock" class="btn" type="button">Desbloquear VIP</button>
       <button id="savePayLog" class="btn sec" type="button">Guardar comprobante</button>
     </div>
-    <div id="vipBox" class="item" style="display:none;margin-top:10px"></div>
+    
+<div id="vipPerksBox" class="item" style="margin-top:10px">
+  <strong>¿Qué incluye el VIP Permanente (S/ 1.50)?</strong>
+  <ul style="margin:6px 0 0 18px;padding:0;color:var(--mut);font-size:12px;line-height:1.6">
+    <li>Ver los números de los casos que llegan.</li>
+    <li>Pedir páginas para que el creador arme una con tu nombre.</li>
+    <li>Acceso permanente con tu <strong>PIN corto</strong> personal (se guarda siempre).</li>
+  </ul>
+  <div class="grid2" style="margin-top:8px">
+    <div><label>Tu WhatsApp / número</label><input id="vipPhoneInp" placeholder="999 888 777" /></div>
+    <div><label>Nombre para tu página (opcional)</label><input id="vipPageNameInp" placeholder="Ej. ValenVIP" /></div>
+  </div>
+  <div class="actions" style="grid-template-columns:1fr">
+    <button id="sendVipReqBtn" class="btn sec" type="button">Enviar solicitud VIP al panel</button>
+  </div>
+  <div id="myPinBox" class="item" style="display:none;margin-top:8px;border-color:var(--acc2)"></div>
+</div>
+
+<div id="vipBox" class="item" style="display:none;margin-top:10px"></div>
   </section>
 
   <section id="v-adm" class="view">
@@ -174,6 +192,19 @@
       <button id="pingNowBtn" class="btn sec" type="button">Ping</button>
     </div>
     <div id="adminList" style="margin-top:10px"></div>
+
+<div id="vipInboxSection" class="item" style="margin-top:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <strong>Mensajes VIP (solicitudes y confirmación de PIN)</strong>
+    <button id="refreshVipInboxBtn" class="btn sec" type="button">Actualizar</button>
+  </div>
+  <div id="vipInboxList" style="margin-top:8px"></div>
+  <div style="margin-top:10px">
+    <strong>PINs cortos guardados</strong>
+    <div id="vipPinsList" style="margin-top:6px"></div>
+  </div>
+</div>
+
   </section>
 
   <section id="v-his" class="view">
@@ -200,6 +231,16 @@
       <div><label>Binance Pay</label><input id="cfgBinance" /></div>
     </div>
     
+
+<div class="item" style="margin-top:10px">
+  <strong>QR de Yape (imagen propia)</strong>
+  <p style="margin:6px 0;color:var(--mut);font-size:12px">Sube tu captura/QR de Yape para mostrarlo en Pagos &amp; VIP.</p>
+  <input id="qrFileInp" type="file" accept="image/*" />
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+    <button id="clearQrImgBtn" class="btn sec" type="button">Quitar imagen QR</button>
+  </div>
+</div>
+
 <div class="item" style="margin-top:10px">
   <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer">
     <input id="extraPayToggle" type="checkbox" style="width:auto" />
@@ -575,6 +616,202 @@ syncCfg(); renderHist(); ping();
   });
 
   setTimeout(applyRoleUI, 180);
+})();
+</script>
+
+
+<script id="infiel-vip-pins-js">
+(function(){
+  const K_REQ = "infiel_vip_requests_v1";
+  const K_PINS = "infiel_vip_pins_v1";
+  const K_QR_IMG = "infiel_yape_qr_img";
+  const K_MY_PIN = "infiel_my_vip_pin";
+  const K_ROLE_VIP = "infiel_vip_unlocked";
+
+  const readJson = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; } };
+  const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const esc = (x) => String(x || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+  const genShortPin = () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const pins = readJson(K_PINS, []);
+    const used = new Set(pins.map(p => p.pin));
+    let pin = "";
+    for (let attempt = 0; attempt < 40; attempt++) {
+      pin = "";
+      for (let i = 0; i < 4; i++) pin += chars[Math.floor(Math.random() * chars.length)];
+      if (!used.has(pin)) break;
+    }
+    return pin;
+  };
+
+  const renderQrImage = () => {
+    const imgData = localStorage.getItem(K_QR_IMG);
+    const cv = document.getElementById("qrCanvas");
+    let imgEl = document.getElementById("yapeQrImgPreview");
+    if (!imgEl && cv && cv.parentNode) {
+      imgEl = document.createElement("img");
+      imgEl.id = "yapeQrImgPreview";
+      imgEl.alt = "QR Yape";
+      imgEl.style.cssText = "display:none;max-width:190px;width:100%;margin-top:10px;border-radius:12px;border:1px solid var(--line)";
+      cv.parentNode.insertBefore(imgEl, cv.nextSibling);
+    }
+    if (imgData && imgEl) {
+      imgEl.src = imgData;
+      imgEl.style.display = "block";
+      if (cv) cv.style.display = "none";
+    } else if (imgEl) {
+      imgEl.style.display = "none";
+      if (cv) cv.style.display = "block";
+    }
+  };
+
+  const renderMyPin = () => {
+    const box = document.getElementById("myPinBox");
+    const myPin = localStorage.getItem(K_MY_PIN);
+    if (!box) return;
+    if (myPin) {
+      box.style.display = "block";
+      box.innerHTML = `Tu PIN VIP guardado: <strong>${esc(myPin)}</strong> · Úsalo siempre para entrar.`;
+    }
+  };
+
+  const renderInbox = () => {
+    const listEl = document.getElementById("vipInboxList");
+    const pinsEl = document.getElementById("vipPinsList");
+    const reqs = readJson(K_REQ, []);
+    const pins = readJson(K_PINS, []);
+
+    if (listEl) {
+      listEl.innerHTML = reqs.length ? reqs.map(r => `
+        <div class="item" style="margin-bottom:8px">
+          <div><strong>${esc(r.phone || "Sin número")}</strong> · <span style="color:var(--acc2)">${esc(r.status)}</span></div>
+          <div style="font-size:12px;color:var(--mut)">Ref: ${esc(r.ref || "N/A")} · Página: ${esc(r.pageName || "No pidió")}</div>
+          <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            ${r.pin
+              ? `<span>PIN asignado: <strong>${esc(r.pin)}</strong></span>`
+              : `<button class="btn" type="button" data-confirm-req="${esc(r.id)}">Confirmar y dar PIN</button>`
+            }
+          </div>
+        </div>
+      `).join("") : `<div class="item">No hay solicitudes VIP todavía.</div>`;
+    }
+
+    if (pinsEl) {
+      pinsEl.innerHTML = pins.length ? pins.map(p => `
+        <div class="item" style="margin-bottom:6px;font-size:12px">
+          <strong>${esc(p.pin)}</strong> · Tel: ${esc(p.phone || "-")} · Página: ${esc(p.pageName || "-")}
+        </div>
+      `).join("") : `<div class="item" style="font-size:12px">Sin PINs generados aún.</div>`;
+    }
+  };
+
+  // Subir / borrar imagen QR en Ajustes
+  const qrInp = document.getElementById("qrFileInp");
+  if (qrInp) {
+    qrInp.addEventListener("change", () => {
+      const f = qrInp.files && qrInp.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem(K_QR_IMG, String(reader.result || ""));
+        renderQrImage();
+        const b = document.getElementById("box");
+        if (b) { b.className = "msg ok"; b.textContent = "QR de Yape actualizado."; }
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+  const clearQrBtn = document.getElementById("clearQrImgBtn");
+  if (clearQrBtn) {
+    clearQrBtn.addEventListener("click", () => {
+      localStorage.removeItem(K_QR_IMG);
+      if (qrInp) qrInp.value = "";
+      renderQrImage();
+    });
+  }
+
+  // Enviar solicitud VIP desde usuario
+  const sendBtn = document.getElementById("sendVipReqBtn");
+  if (sendBtn) {
+    sendBtn.addEventListener("click", () => {
+      const phone = (document.getElementById("vipPhoneInp")?.value || "").trim();
+      const pageName = (document.getElementById("vipPageNameInp")?.value || "").trim();
+      const ref = (document.getElementById("payRef")?.value || "").trim();
+      if (!phone) {
+        const b = document.getElementById("box");
+        if (b) { b.className = "msg err"; b.textContent = "Ingresa tu WhatsApp/número para enviarlo."; }
+        return;
+      }
+      const reqs = readJson(K_REQ, []);
+      reqs.unshift({
+        id: "req_" + Date.now(),
+        phone,
+        pageName,
+        ref,
+        status: "Pendiente",
+        pin: ""
+      });
+      writeJson(K_REQ, reqs);
+      renderInbox();
+      const b = document.getElementById("box");
+      if (b) { b.className = "msg ok"; b.textContent = "Solicitud enviada. Cuando el dueño confirme, recibirás tu PIN corto."; }
+    });
+  }
+
+  // Confirmar solicitud y generar PIN corto persistente
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-confirm-req]");
+    if (!btn) return;
+    const id = btn.getAttribute("data-confirm-req");
+    const reqs = readJson(K_REQ, []);
+    const pins = readJson(K_PINS, []);
+    const target = reqs.find(r => r.id === id);
+    if (!target) return;
+
+    const pin = target.pin || genShortPin();
+    target.pin = pin;
+    target.status = "Confirmado";
+    writeJson(K_REQ, reqs);
+
+    if (!pins.some(p => p.pin === pin)) {
+      pins.unshift({ pin, phone: target.phone, pageName: target.pageName, at: new Date().toISOString() });
+      writeJson(K_PINS, pins);
+    }
+
+    localStorage.setItem(K_MY_PIN, pin);
+    renderInbox();
+    renderMyPin();
+    const b = document.getElementById("box");
+    if (b) { b.className = "msg ok"; b.textContent = `Confirmado. PIN corto guardado: ${pin}`; }
+  });
+
+  // Validar VIP aceptando tanto DAPG-VIP como cualquier PIN corto guardado
+  const vipUnlockBtn = document.getElementById("vipUnlock");
+  if (vipUnlockBtn) {
+    vipUnlockBtn.addEventListener("click", () => {
+      const code = (document.getElementById("vipCode")?.value || "").trim().toUpperCase();
+      const pins = readJson(K_PINS, []);
+      const validPin = pins.some(p => String(p.pin || "").toUpperCase() === code);
+      if (validPin || code === "DAPG-VIP") {
+        localStorage.setItem(K_ROLE_VIP, "1");
+        if (validPin) localStorage.setItem(K_MY_PIN, code);
+        const box = document.getElementById("vipBox");
+        if (box) { box.style.display = "block"; box.textContent = `VIP activo con clave: ${code}`; }
+        const b = document.getElementById("box");
+        if (b) { b.className = "msg ok"; b.textContent = "Acceso VIP concedido."; }
+        document.querySelectorAll(".tabs .tab").forEach(t => t.style.display = "");
+        const cmd = document.querySelector(".cmd"); if (cmd) cmd.style.display = "";
+        const stats = document.querySelector(".stats"); if (stats) stats.style.display = "";
+        renderMyPin();
+      }
+    }, true);
+  }
+
+  const refBtn = document.getElementById("refreshVipInboxBtn");
+  if (refBtn) refBtn.addEventListener("click", renderInbox);
+
+  setTimeout(() => { renderQrImage(); renderInbox(); renderMyPin(); }, 220);
 })();
 </script>
 
