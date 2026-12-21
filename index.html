@@ -1116,243 +1116,6 @@ syncCfg(); renderHist(); ping();
   setTimeout(mountQr, 600);
 })();
 </script>
-<script id="infiel-vip-flow-js">
-(function(){
-  const STORAGE_KEY = "infiel_vip_requests_v1";
-
-  const FORMAL_LINES = [
-    "Paso 1 — Registro del caso: anota nombres, alias, teléfonos y horarios sospechosos para armar el expediente de infidelidad.",
-    "Paso 2 — Evidencia y cronología: separa capturas, cambios de rutina, cuentas secundarias y contradicciones por fecha.",
-    "Paso 3 — Cruce de señales: contrasta historias repetidas con movimientos recientes antes de confrontar a la persona.",
-    "Paso 4 — Resguardo privado: conserva tu código VIP y evita exponer pruebas o datos sensibles en chats públicos.",
-    "Paso 5 — Seguimiento continuo: los paneles VIP seguirán mejorando con nuevas herramientas de análisis para casos de infidelidad.",
-    "Paso 6 — Futuro del sistema: en próximas etapas podrás recibir ingresos o comisiones por gestión y referidos como nosotros.",
-    "Paso 7 — Soporte y mejoras: si quieres nuevas funciones, reportes más claros o ajustes en el panel, escríbenos."
-  ];
-
-  const injectStyles = () => {
-    if (document.getElementById("infiel-vip-flow-style")) return;
-    const st = document.createElement("style");
-    st.id = "infiel-vip-flow-style";
-    st.textContent = `
-      .vip-quick-box{margin-top:14px;padding:14px;border-radius:16px;background:rgba(20,16,42,.92);border:1px solid rgba(139,92,246,.35)}
-      .vip-quick-title{font-weight:700;font-size:15px;margin-bottom:10px;color:#fff}
-      .vip-q-field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
-      .vip-q-field label{font-size:12px;color:#b8b2dc}
-      .vip-q-field input,.vip-q-field textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:#0d0a1d;color:#fff;font-size:14px;outline:none}
-      .vip-q-send{width:100%;padding:12px;border:0;border-radius:12px;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(90deg,#22c55e,#10b981);cursor:pointer}
-      .vip-modal-backdrop{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,4,12,.78);backdrop-filter:blur(6px)}
-      .vip-modal-backdrop.open{display:flex}
-      .vip-modal-card{width:min(430px,100%);max-height:88vh;overflow-y:auto;border-radius:22px;padding:22px;background:linear-gradient(180deg,#1b1336,#120d26);border:1px solid rgba(167,139,250,.32);color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.65)}
-      .vip-modal-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#c4b5fd;margin-bottom:14px}
-      .vip-check-badge{width:64px;height:64px;border-radius:18px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:#16a34a;font-size:34px;font-weight:800;color:#fff}
-      .vip-modal-h{text-align:center;font-size:21px;font-weight:800;margin:0 0 6px}
-      .vip-modal-sub{text-align:center;font-size:13px;color:#c7c2e6;margin:0 0 12px}
-      .vip-code-pill{display:block;width:fit-content;margin:0 auto 16px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.1);font-family:monospace;font-weight:700;letter-spacing:1px;color:#86efac}
-      .vip-steps{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
-      .vip-step{display:flex;gap:10px;align-items:flex-start;opacity:.55;transition:.25s}
-      .vip-step.active,.vip-step.done{opacity:1}
-      .vip-step-dot{width:24px;height:24px;border-radius:999px;flex:0 0 24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.14)}
-      .vip-step.done .vip-step-dot{background:#16a34a;color:#fff}
-      .vip-step.active .vip-step-dot{background:#7c3aed;color:#fff}
-      .vip-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:10px}
-      .vip-bar > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#4ade80);transition:width .35s ease}
-      .vip-timer-note{text-align:center;font-size:12px;color:#d6d1f0;margin-bottom:12px}
-      .vip-feed{border-radius:14px;padding:12px;background:rgba(8,6,18,.72);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px;min-height:110px}
-      .vip-line{font-size:12.5px;line-height:1.45;color:#e9e6ff;padding:7px 9px;border-radius:9px;background:rgba(124,58,237,.14);border-left:3px solid #4ade80;animation:vipFade .3s ease}
-      .vip-close-btn{margin-top:14px;width:100%;padding:11px;border:0;border-radius:12px;font-weight:700;background:#7c3aed;color:#fff;cursor:pointer}
-      @keyframes vipFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-    `;
-    document.head.appendChild(st);
-  };
-
-  const genCode = (digits) => {
-    const rnd = Math.floor(1000 + Math.random() * 9000);
-    return `VIP-${digits}-${rnd}`;
-  };
-
-  const saveRequest = (payload) => {
-    try {
-      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      list.unshift(payload);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 100)));
-    } catch {}
-  };
-
-  const mountModal = () => {
-    if (document.getElementById("vipFlowModal")) return;
-    const wrap = document.createElement("div");
-    wrap.id = "vipFlowModal";
-    wrap.className = "vip-modal-backdrop";
-    wrap.innerHTML = `
-      <div class="vip-modal-card">
-        <div class="vip-modal-top">
-          <span>Solicitud VIP registrada</span>
-          <span id="vipFlowRef">#---</span>
-        </div>
-        <div class="vip-check-badge" id="vipFlowIcon">⏳</div>
-        <h3 class="vip-modal-h" id="vipFlowHeading">Procesando solicitud...</h3>
-        <p class="vip-modal-sub" id="vipFlowSub">Preparando verificación de comprobante.</p>
-        <span class="vip-code-pill" id="vipFlowCode">GENERANDO CÓDIGO...</span>
-
-        <div class="vip-steps">
-          <div class="vip-step active" id="vipStep1">
-            <div class="vip-step-dot">1</div>
-            <div><strong>Tu solicitud ha sido enviada</strong><div style="font-size:12px;color:#b9b3dc">Comprobante y datos recibidos</div></div>
-          </div>
-          <div class="vip-step" id="vipStep2">
-            <div class="vip-step-dot">2</div>
-            <div><strong>Hemos comprobado tu pago</strong><div style="font-size:12px;color:#b9b3dc">Validación de operación Yape</div></div>
-          </div>
-          <div class="vip-step" id="vipStep3">
-            <div class="vip-step-dot">3</div>
-            <div><strong>Soltando código para tu panel VIP</strong><div style="font-size:12px;color:#b9b3dc">Activación y notas del sistema</div></div>
-          </div>
-        </div>
-
-        <div class="vip-bar"><i id="vipFlowBar"></i></div>
-        <div class="vip-timer-note" id="vipFlowTimer">Espera 28 s para revisar detalles o escribirnos</div>
-        <div class="vip-feed" id="vipFlowFeed"></div>
-        <button type="button" class="vip-close-btn" id="vipFlowClose">Cerrar y usar mi código</button>
-      </div>
-    `;
-    document.body.appendChild(wrap);
-    wrap.querySelector("#vipFlowClose").addEventListener("click", () => wrap.classList.remove("open"));
-  };
-
-  const runFlow = ({ digits, name, desc }) => {
-    mountModal();
-    const modal = document.getElementById("vipFlowModal");
-    const code = genCode(digits);
-    const now = new Date().toISOString();
-    saveRequest({ id: code, digits, name, desc, status: "verificado_demo", createdAt: now });
-
-    const icon = document.getElementById("vipFlowIcon");
-    const heading = document.getElementById("vipFlowHeading");
-    const sub = document.getElementById("vipFlowSub");
-    const codeEl = document.getElementById("vipFlowCode");
-    const refEl = document.getElementById("vipFlowRef");
-    const bar = document.getElementById("vipFlowBar");
-    const timerEl = document.getElementById("vipFlowTimer");
-    const feed = document.getElementById("vipFlowFeed");
-    const s1 = document.getElementById("vipStep1");
-    const s2 = document.getElementById("vipStep2");
-    const s3 = document.getElementById("vipStep3");
-
-    refEl.textContent = `#${digits}`;
-    codeEl.textContent = "GENERANDO CÓDIGO...";
-    feed.innerHTML = "";
-    bar.style.width = "12%";
-    icon.textContent = "⏳";
-    heading.textContent = "Cargando...";
-    sub.textContent = `Pago Yape · ${name} · Ref ${digits}`;
-    [s1, s2, s3].forEach(el => el.classList.remove("done", "active"));
-    s1.classList.add("active");
-    modal.classList.add("open");
-
-    let left = 28;
-    timerEl.textContent = `⏳ Espera ${left} s para escribirnos`;
-    const countdown = setInterval(() => {
-      left = Math.max(0, left - 1);
-      timerEl.textContent = left > 0 ? `⏳ Espera ${left} s para escribirnos` : "Listo · Puedes escribirnos o copiar tu código";
-      if (left === 0) clearInterval(countdown);
-    }, 1000);
-
-    setTimeout(() => {
-      s1.classList.remove("active"); s1.classList.add("done");
-      s1.querySelector(".vip-step-dot").textContent = "✓";
-      icon.textContent = "✓";
-      heading.textContent = "Tu solicitud ha sido enviada";
-      sub.textContent = "Recibimos tu comprobante y datos correctamente.";
-      bar.style.width = "38%";
-      s2.classList.add("active");
-    }, 1100);
-
-    setTimeout(() => {
-      s2.classList.remove("active"); s2.classList.add("done");
-      s2.querySelector(".vip-step-dot").textContent = "✓";
-      heading.textContent = "Hemos comprobado tu pago";
-      sub.textContent = "Validación completada para el titular Diego Pérez.";
-      bar.style.width = "68%";
-      s3.classList.add("active");
-    }, 2600);
-
-    setTimeout(() => {
-      s3.classList.remove("active"); s3.classList.add("done");
-      s3.querySelector(".vip-step-dot").textContent = "✓";
-      heading.textContent = "Soltando código para tu panel VIP";
-      sub.textContent = desc ? `Nota: ${desc}` : "Acceso listo para activar.";
-      codeEl.textContent = code;
-      bar.style.width = "100%";
-
-      FORMAL_LINES.forEach((line, idx) => {
-        setTimeout(() => {
-          const item = document.createElement("div");
-          item.className = "vip-line";
-          item.textContent = `${idx + 1}. ${line}`;
-          feed.appendChild(item);
-          feed.scrollTop = feed.scrollHeight;
-        }, idx * 850);
-      });
-    }, 4200);
-  };
-
-  const mountQuickForm = () => {
-    if (document.getElementById("vipQuickFormBox")) return;
-    const anchor = Array.from(document.querySelectorAll("button, div, label")).find(el =>
-      (el.textContent || "").includes("Guardar comprobante")
-    );
-    const parent = anchor ? anchor.closest("div") : null;
-    if (!parent || !parent.parentElement) return;
-
-    const box = document.createElement("div");
-    box.id = "vipQuickFormBox";
-    box.className = "vip-quick-box";
-    box.innerHTML = `
-      <div class="vip-quick-title">Envío rápido VIP (3 dígitos)</div>
-      <div class="vip-q-field">
-        <label>Pago</label>
-        <input type="text" value="Yape · 944 298 530 (Diego Pérez · S/ 1.50)" readonly>
-      </div>
-      <div class="vip-q-field">
-        <label>3 dígitos del comprobante de pago</label>
-        <input id="vipDigits3" type="text" inputmode="numeric" maxlength="3" placeholder="Ej. 482">
-      </div>
-      <div class="vip-q-field">
-        <label>Tu nombre</label>
-        <input id="vipNameQuick" type="text" placeholder="Ej. Diego / ValenVIP">
-      </div>
-      <div class="vip-q-field">
-        <label>Descripción</label>
-        <textarea id="vipDescQuick" rows="2" placeholder="Ej. Activación de panel VIP y soporte"></textarea>
-      </div>
-      <button type="button" class="vip-q-send" id="vipSendQuick">Enviar solicitud</button>
-    `;
-    parent.insertAdjacentElement("afterend", box);
-
-    box.querySelector("#vipSendQuick").addEventListener("click", () => {
-      const digits = (box.querySelector("#vipDigits3").value || "").replace(/\D/g, "").slice(0, 3);
-      const name = (box.querySelector("#vipNameQuick").value || "").trim();
-      const desc = (box.querySelector("#vipDescQuick").value || "").trim();
-      if (digits.length < 3) {
-        alert("Ingresa los 3 dígitos del comprobante de pago.");
-        return;
-      }
-      if (!name) {
-        alert("Ingresa tu nombre.");
-        return;
-      }
-      runFlow({ digits, name, desc });
-    });
-  };
-
-  injectStyles();
-  const obs = new MutationObserver(() => mountQuickForm());
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  setTimeout(mountQuickForm, 250);
-  setTimeout(mountQuickForm, 900);
-})();
-</script>
 <script id="infiel-simple-pay-js">
 (function(){
   const placeQuickFormUnderQr = () => {
@@ -1417,113 +1180,235 @@ syncCfg(); renderHist(); ping();
   setTimeout(placeQuickFormUnderQr, 700);
 })();
 </script>
-<script id="inf-p1">
-window.INF_CFG={key:"infiel60660983.",lines:[
-"Descubre ahora si tu pareja te es infiel: llena sus datos y pulsa enviar.",
-"Los paneles VIP seguirán mejorando con el tiempo.",
-"En un futuro podrás recibir plata o comisiones como nosotros.",
-"Si quieres mejoras, escríbenos.",
-"Soltando tu código, espere un momento..."
-]};
-</script>
-<script id="inf-p2">
+<style id="infiel-replace-color-js">
+  body {
+    background:
+      radial-gradient(circle at 12% 14%, rgba(255, 45, 135, 0.24), transparent 36%),
+      radial-gradient(circle at 88% 20%, rgba(139, 92, 246, 0.28), transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(236, 72, 153, 0.20), transparent 45%),
+      linear-gradient(160deg, #160826 0%, #240b36 48%, #120922 100%) !important;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  .inf-hearts-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .inf-hearts-bg span {
+    position: absolute;
+    bottom: -12%;
+    color: rgba(255, 77, 148, 0.26);
+    animation: infFloatHeart linear infinite;
+    filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.35));
+  }
+  @keyframes infFloatHeart {
+    0% { transform: translateY(0) scale(0.85) rotate(-8deg); opacity: 0; }
+    15% { opacity: 0.9; }
+    85% { opacity: 0.75; }
+    100% { transform: translateY(-118vh) scale(1.15) rotate(12deg); opacity: 0; }
+  }
+  #inf-p4-clone, [id^="infOwn"], div[style*="border:1px solid #a78bfa"] {
+    display: none !important;
+  }
+  .inf-hero-banner {
+    background: linear-gradient(135deg, rgba(236, 72, 153, 0.28), rgba(139, 92, 246, 0.32), rgba(14, 165, 233, 0.2));
+    border: 1px solid rgba(244, 114, 182, 0.55);
+    box-shadow: 0 10px 30px rgba(219, 39, 119, 0.22);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    color: #fff;
+  }
+  .inf-hero-banner h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #ff85c0, #ffd6e7, #c4b5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .inf-hero-banner p {
+    margin: 0;
+    font-size: 12.5px;
+    color: #fce7f3;
+  }
+  input, textarea, select {
+    background: rgba(25, 10, 46, 0.88) !important;
+    border: 1.5px solid rgba(244, 114, 182, 0.45) !important;
+    color: #fff !important;
+    border-radius: 12px !important;
+    box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.14);
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none !important;
+    border-color: #ff4d94 !important;
+    box-shadow: 0 0 0 3px rgba(255, 77, 148, 0.25) !important;
+  }
+  select option[value="Normal"], select option:first-child { background: #3b0764; color: #f5d0fe; }
+  button {
+    border-radius: 12px !important;
+    transition: transform 0.14s ease, filter 0.14s ease !important;
+  }
+  button:active { transform: scale(0.97) !important; }
+  .inf-auth-strip {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(190, 24, 93, 0.22), rgba(79, 70, 229, 0.22));
+    border: 1px solid rgba(251, 113, 133, 0.45);
+  }
+  .inf-btn-pink {
+    background: linear-gradient(90deg, #ec4899, #8b5cf6) !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+  }
+  .inf-btn-cyan {
+    background: linear-gradient(90deg, #06b6d4, #3b82f6) !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+  }
+  .inf-ai-box {
+    margin-top: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px dashed rgba(244, 114, 182, 0.65);
+    color: #fbcfe8;
+    font-size: 12.5px;
+  }
+</style>
+<script id="infiel-replace-color-js">
 (function(){
-  const K="inf_yape_v3";
-  window.infStart60=function(d,n,desc){
-    const req={d,n,desc,status:"pending",code:"VIP-"+d+"-"+Math.floor(1000+Math.random()*9000)};
-    localStorage.setItem(K,JSON.stringify(req));
-    let m=document.getElementById("infM");
-    if(!m){
-      m=document.createElement("div"); m.id="infM";
-      m.style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#000c;padding:16px";
-      m.innerHTML='<div style="background:#191133;color:#fff;padding:18px;border-radius:16px;width:min(390px,100%)"><div style="display:flex;justify-content:space-between"><b>Estatus: Online</b><b id="infSec">60s</b></div><div id="infLine" style="margin:12px 0;padding:10px;border-radius:10px;background:#0c081a"></div><div id="infCode" style="font-family:monospace;color:#4ade80;font-weight:800;margin-bottom:10px"></div><button id="infMClose" style="width:100%;padding:9px;border:0;border-radius:10px;background:#7c3aed;color:#fff">Cerrar</button></div>';
-      document.body.appendChild(m);
-      m.querySelector("#infMClose").onclick=()=>m.style.display="none";
+  const KEY = "infiel60660983.";
+  const LINES = [
+    "Descubre ahora si tu pareja te es infiel: llena sus datos y pulsa enviar.",
+    "Los paneles VIP seguirán mejorando con el tiempo.",
+    "En un futuro podrás recibir plata o comisiones como nosotros.",
+    "Si quieres mejoras, escríbenos.",
+    "Soltando tu código, espere un momento..."
+  ];
+
+  // Corazones flotantes de fondo
+  if (!document.querySelector(".inf-hearts-bg")) {
+    const bg = document.createElement("div");
+    bg.className = "inf-hearts-bg";
+    const hearts = ["♥","♡","❤","❥","💕","💗"];
+    for (let i = 0; i < 14; i++) {
+      const sp = document.createElement("span");
+      sp.textContent = hearts[i % hearts.length];
+      sp.style.left = (4 + (i * 7) % 92) + "%";
+      sp.style.fontSize = (14 + (i % 4) * 7) + "px";
+      sp.style.animationDuration = (9 + (i % 5) * 3) + "s";
+      sp.style.animationDelay = "-" + (i * 1.4) + "s";
+      bg.appendChild(sp);
     }
-    m.style.display="flex";
-    let i=0,sec=60;
-    const L=window.INF_CFG.lines;
-    const rt=setInterval(()=>{
-      const r=JSON.parse(localStorage.getItem(K)||"{}");
-      if(r.status==="ok") return clearInterval(rt);
-      document.getElementById("infLine").textContent=L[i++%L.length];
-    },3000);
-    const ct=setInterval(()=>{
-      const r=JSON.parse(localStorage.getItem(K)||"{}");
-      if(r.status==="ok"){
-        clearInterval(ct); clearInterval(rt);
-        document.getElementById("infSec").textContent="LISTO";
-        document.getElementById("infLine").textContent="Felicidades, aquí está tu código VIP";
-        document.getElementById("infCode").textContent="Código VIP registrado: "+r.code;
-        return;
+    document.body.prepend(bg);
+  }
+
+  const removeDuplicateBottomBlocks = () => {
+    // Ocultar el botón suelto "Panel dueño VIP" duplicado si ya existe el acceso privado arriba
+    document.querySelectorAll("button").forEach(btn => {
+      const t = (btn.textContent || "").trim();
+      if (t === "Panel dueño VIP" && !btn.closest(".inf-auth-strip")) {
+        btn.style.display = "none";
       }
-      sec=Math.max(0,sec-1);
-      document.getElementById("infSec").textContent=sec+"s";
-      if(sec<=0) clearInterval(ct);
-    },1000);
+    });
+    // Ocultar cajas inyectadas sueltas al final que repiten "Descubre ahora si tu pareja te es infiel"
+    document.querySelectorAll("body > div").forEach(d => {
+      if (d.classList.contains("inf-hearts-bg")) return;
+      const txt = (d.textContent || "");
+      const hasCaseForm = txt.includes("Guardar caso en DB") || txt.includes("Acceso privado");
+      if (!hasCaseForm && txt.includes("Descubre ahora si tu pareja te es infiel") && txt.includes("Cuenta registrada")) {
+        d.style.display = "none";
+      }
+    });
   };
-  document.addEventListener("click",e=>{
-    if(e.target&&e.target.id==="vipSendQuick"){
-      const d=(document.getElementById("vipDigits3")?.value||"").replace(/\D/g,"").slice(0,3);
-      const n=(document.getElementById("vipNameQuick")?.value||"").trim();
-      if(d.length<3||!n) return alert("Pon 3 dígitos y tu nombre");
-      window.infStart60(d,n,(document.getElementById("vipDescQuick")?.value||"").trim());
-    }
-  },true);
-})();
-</script>
-<script id="inf-p3">
-(function(){
-  const b=document.createElement("button");
-  b.textContent="Panel dueño VIP";
-  b.style="margin:10px auto;display:block;padding:9px 14px;border-radius:10px;border:0;background:#7c3aed;color:#fff;font-weight:700";
-  b.onclick=()=>{
-    if(prompt("Clave:")!==window.INF_CFG.key) return alert("Clave incorrecta");
-    const r=JSON.parse(localStorage.getItem("inf_yape_v3")||"null");
-    const c=JSON.parse(localStorage.getItem("inf_cases_v3")||"[]");
-    let box=document.getElementById("infOwn")||Object.assign(document.createElement("div"),{id:"infOwn"});
-    box.style="margin:12px;padding:14px;border-radius:14px;background:#140e29;color:#fff;border:1px solid #8b5cf6";
-    box.innerHTML=(r&&r.status==="pending"?`<b>Comprueba este Yape en un plazo de 1 minuto</b> (${r.d} - ${r.n}) <button id="infAp">Aceptar pago y soltar código</button><hr>`:"Sin Yape pendiente<hr>")+
-      c.map((x,i)=>`<div>${x.name} (${x.age}) <button data-f="${i}">100% fiel</button> — <span>${x.ans||"En espera"}</span></div>`).join("");
-    document.body.appendChild(box);
-    box.querySelector("#infAp")?.addEventListener("click",()=>{r.status="ok";localStorage.setItem("inf_yape_v3",JSON.stringify(r));b.onclick();});
-    box.querySelectorAll("[data-f]").forEach(btn=>btn.onclick=()=>{c[btn.dataset.f].ans="¡Felicidades! Tu pareja es 100% fiel.";localStorage.setItem("inf_cases_v3",JSON.stringify(c));b.onclick();});
-  };
-  setTimeout(()=>document.body.appendChild(b),500);
-})();
-</script>
-<script id="inf-p4">
-(function(){
-  const box=document.createElement("div");
-  box.style="margin:12px;padding:14px;border-radius:14px;background:#120d24;color:#fff;border:1px solid #a78bfa";
-  const draw=()=>{
-    const u=JSON.parse(localStorage.getItem("inf_sess_v3")||"null");
-    const c=JSON.parse(localStorage.getItem("inf_cases_v3")||"[]");
-    box.innerHTML=`<b>Descubre ahora si tu pareja te es infiel: llena sus datos y pulsa enviar</b>
-      <input id="pN" placeholder="Nombre" style="width:100%;margin:4px 0;padding:7px">
-      <input id="pA" placeholder="Edad" style="width:100%;margin:4px 0;padding:7px">
-      <button id="pSend" style="width:100%;padding:8px;background:#16a34a;color:#fff;border:0;border-radius:8px">Enviar</button>
-      ${!u?`<div style="margin-top:8px"><input id="rU" placeholder="Usuario"><input id="rP" type="password" placeholder="Clave"><button id="rB">Cuenta registrada / Crear</button><button id="lB">Iniciar sesión</button></div>`
-          :`<div style="margin-top:8px"><b>Estatus: Online (${u})</b> · Solicitudes: ${c.map(x=>x.name+"("+x.age+")").join(", ")||"ninguna"}</div>`}
-      <div style="margin-top:8px;color:#86efac">${(c[0]&&c[0].ans)||"Acá aparecerá la respuesta de nuestra IA para corroborar la infidelidad de su pareja."}</div>`;
-    box.querySelector("#pSend").onclick=()=>{
-      const arr=JSON.parse(localStorage.getItem("inf_cases_v3")||"[]");
-      arr.unshift({name:document.getElementById("pN").value||"Pareja",age:document.getElementById("pA").value||"?",ans:"En espera de solicitudes"});
-      localStorage.setItem("inf_cases_v3",JSON.stringify(arr));
-      alert("Enviado. Regístrate e inicia sesión para ver la respuesta."); draw();
+
+  const upgradeTopForm = () => {
+    const saveBtn = Array.from(document.querySelectorAll("button")).find(b =>
+      (b.textContent || "").includes("Guardar caso en DB")
+    );
+    if (!saveBtn) return;
+    const card = saveBtn.closest("form") || saveBtn.parentElement?.parentElement;
+    if (!card || card.dataset.infUpgraded) return;
+    card.dataset.infUpgraded = "1";
+
+    const banner = document.createElement("div");
+    banner.className = "inf-hero-banner";
+    banner.innerHTML = `
+      <h2>💘 Descubre ahora si tu pareja te es infiel: llena sus datos y pulsa enviar</h2>
+      <p>Registra el caso arriba, crea tu cuenta para consultar el estado y revisa la respuesta de nuestra IA.</p>
+    `;
+    card.prepend(banner);
+
+    const strip = document.createElement("div");
+    strip.className = "inf-auth-strip";
+    strip.innerHTML = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <input id="infAccUser" placeholder="Usuario o correo" style="flex:1;min-width:130px;padding:8px 10px">
+        <input id="infAccPass" type="password" placeholder="Clave" style="flex:1;min-width:120px;padding:8px 10px">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="infAccReg" class="inf-btn-pink" style="flex:1;padding:9px 12px;border:0;cursor:pointer">Crear cuenta</button>
+        <button type="button" id="infAccLogin" class="inf-btn-cyan" style="flex:1;padding:9px 12px;border:0;cursor:pointer">Iniciar sesión</button>
+      </div>
+      <div id="infAccStatus" style="margin-top:8px;font-size:12px;color:#fde68a">Sin sesión · Estatus: En espera</div>
+      <div id="infAiVerdict" class="inf-ai-box">Acá aparecerá la respuesta de nuestra IA para corroborar la infidelidad de su pareja.</div>
+    `;
+    saveBtn.parentElement.insertAdjacentElement("afterend", strip);
+
+    const refreshStatus = () => {
+      const sess = JSON.parse(localStorage.getItem("inf_sess_v3") || "null");
+      const cases = JSON.parse(localStorage.getItem("inf_cases_v3") || "[]");
+      const st = document.getElementById("infAccStatus");
+      const ai = document.getElementById("infAiVerdict");
+      if (st) st.textContent = sess ? `Estatus: Online (${sess}) · Solicitudes: ${cases.length}` : `Sin sesión · Solicitudes guardadas: ${cases.length}`;
+      if (ai) ai.textContent = (cases[0] && cases[0].ans) || "Acá aparecerá la respuesta de nuestra IA para corroborar la infidelidad de su pareja.";
     };
-    box.querySelector("#rB")?.addEventListener("click",()=>{
-      localStorage.setItem("inf_acc_v3",JSON.stringify({u:document.getElementById("rU").value,p:document.getElementById("rP").value}));
-      alert("Cuenta registrada, pasa a iniciar sesión.");
+
+    strip.querySelector("#infAccReg").onclick = () => {
+      const u = (document.getElementById("infAccUser").value || "").trim();
+      const pw = (document.getElementById("infAccPass").value || "").trim();
+      if (!u || !pw) return alert("Ingresa usuario y clave.");
+      localStorage.setItem("inf_acc_v3", JSON.stringify({ u, p: pw }));
+      alert("Cuenta registrada. Ahora pulsa Iniciar sesión.");
+      refreshStatus();
+    };
+
+    strip.querySelector("#infAccLogin").onclick = () => {
+      const u = (document.getElementById("infAccUser").value || "").trim();
+      const pw = (document.getElementById("infAccPass").value || "").trim();
+      const acc = JSON.parse(localStorage.getItem("inf_acc_v3") || "{}");
+      if (u && u === acc.u && pw === acc.p) {
+        localStorage.setItem("inf_sess_v3", JSON.stringify(u));
+        refreshStatus();
+      } else {
+        alert("Usuario o clave incorrectos.");
+      }
+    };
+
+    saveBtn.addEventListener("click", () => {
+      const inputs = card.querySelectorAll("input, textarea");
+      const name = (inputs[0]?.value || "Pareja").trim();
+      const age = (inputs[1]?.value || "?").trim();
+      const arr = JSON.parse(localStorage.getItem("inf_cases_v3") || "[]");
+      arr.unshift({ name, age, ans: "En espera de solicitudes · Revisión IA pendiente" });
+      localStorage.setItem("inf_cases_v3", JSON.stringify(arr));
+      setTimeout(refreshStatus, 120);
     });
-    box.querySelector("#lB")?.addEventListener("click",()=>{
-      const a=JSON.parse(localStorage.getItem("inf_acc_v3")||"{}");
-      const u=document.getElementById("rU").value, pw=document.getElementById("rP").value;
-      if(u===a.u&&pw===a.p){localStorage.setItem("inf_sess_v3",JSON.stringify(a.u));draw();}else alert("Datos incorrectos");
-    });
+
+    refreshStatus();
   };
-  draw();
-  setTimeout(()=>document.body.appendChild(box),600);
+
+  window.INF_CFG = { key: KEY, lines: LINES };
+  const run = () => { upgradeTopForm(); removeDuplicateBottomBlocks(); };
+  new MutationObserver(run).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(run, 200);
+  setTimeout(run, 900);
 })();
 </script>
 </body></html>
