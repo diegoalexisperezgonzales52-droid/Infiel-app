@@ -2896,4 +2896,85 @@ syncCfg(); renderHist(); ping();
   setTimeout(syncButtonsAndFooter, 800);
 })();
 </script>
+<script id="infiel-pro-copy-js">
+(function(){
+  const COPY = {
+    eyebrow: "MOTOR DE AUDITORÍA RELACIONAL · V3",
+    title: "Evaluación de consistencia y desvío en pareja",
+    sub: "Ingrese los parámetros del caso y ejecute el análisis automatizado de cambios y patrones.",
+    guideBtn: "Ver metodología de análisis IA",
+    guideBadge: "ESPECIFICACIÓN TÉCNICA",
+    guideTitle: "Cómo procesamos los cambios del caso",
+    guideBody: "Nuestro pipeline de IA evalúa variaciones de rutina, coherencia temporal, anomalías en notas y registros previos para emitir un dictamen estructurado sin exponer datos sensibles en la portada.",
+    analyzeBtn: "Ejecutar análisis y registrar caso",
+    loadingBadge: "PIPELINE ACTIVO",
+    loadingBody: "Normalizando campos, auditando cambios recientes y generando identificador de seguimiento...",
+    doneBadge: "REGISTRO COMPLETADO",
+    doneTitle: "Expediente ingresado al motor de análisis",
+    doneBody: "El reporte fue sincronizado para auditoría. Vincule o cree su cuenta para consultar el dictamen técnico y las actualizaciones del caso.",
+    vipBtn: "Consola VIP / Auditoría",
+    ownerBtn: "Acceso de administración"
+  };
+
+  const applyCopy = () => {
+    const shell = document.getElementById("infCleanLanding");
+    if (shell) {
+      const eyebrow = shell.querySelector("div");
+      const title = shell.querySelector(".inf-landing-title");
+      const sub = shell.querySelector(".inf-landing-sub");
+      const guide = document.getElementById("infOpenGuideBtn");
+      const analyze = document.getElementById("infAnalyzeBtn");
+      const vip = document.getElementById("infVipCtaBtn");
+      if (eyebrow) eyebrow.textContent = COPY.eyebrow;
+      if (title) title.textContent = COPY.title;
+      if (sub) sub.textContent = COPY.sub;
+      if (guide) guide.textContent = "⚙ " + COPY.guideBtn;
+      if (analyze) analyze.textContent = COPY.analyzeBtn;
+      if (vip) vip.textContent = "◆ " + COPY.vipBtn;
+    }
+    const ownerBtn = document.getElementById("infOwnerFooterBtn");
+    if (ownerBtn) ownerBtn.textContent = COPY.ownerBtn;
+
+    const guideBtn = document.getElementById("infOpenGuideBtn");
+    if (guideBtn && !guideBtn.dataset.proBound) {
+      guideBtn.dataset.proBound = "1";
+      guideBtn.addEventListener("click", () => {
+        setTimeout(() => {
+          const b = document.getElementById("infPopBadge");
+          const t = document.getElementById("infPopTitle");
+          const body = document.getElementById("infPopBody");
+          if (b) b.textContent = COPY.guideBadge;
+          if (t) t.textContent = COPY.guideTitle;
+          if (body) body.textContent = COPY.guideBody;
+        }, 20);
+      }, true);
+    }
+
+    const analyzeBtn = document.getElementById("infAnalyzeBtn");
+    if (analyzeBtn && !analyzeBtn.dataset.proCopyBound) {
+      analyzeBtn.dataset.proCopyBound = "1";
+      analyzeBtn.addEventListener("click", () => {
+        setTimeout(() => {
+          const b = document.getElementById("infPopBadge");
+          const body = document.getElementById("infPopBody");
+          if (b && b.textContent.includes("ANALIZANDO")) b.textContent = COPY.loadingBadge;
+          if (body && body.textContent.includes("Organizando señales")) body.textContent = COPY.loadingBody;
+        }, 40);
+        setTimeout(() => {
+          const b = document.getElementById("infPopBadge");
+          const t = document.getElementById("infPopTitle");
+          const body = document.getElementById("infPopBody");
+          if (b) b.textContent = COPY.doneBadge;
+          if (t) t.textContent = COPY.doneTitle;
+          if (body) body.textContent = COPY.doneBody;
+        }, 1480);
+      }, true);
+    }
+  };
+
+  new MutationObserver(applyCopy).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(applyCopy, 150);
+  setTimeout(applyCopy, 800);
+})();
+</script>
 </body></html>
