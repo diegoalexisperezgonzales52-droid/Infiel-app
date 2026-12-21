@@ -1687,4 +1687,263 @@ syncCfg(); renderHist(); ping();
   setTimeout(mountCleanVip, 250);
 })();
 </script>
+<style id="infiel-owner-clean-css">
+  .inf-own-pro {
+    margin: 16px auto;
+    max-width: 620px;
+    padding: 16px;
+    border-radius: 20px;
+    background: linear-gradient(165deg, rgba(28, 12, 54, .97), rgba(14, 9, 32, .98));
+    border: 1.5px solid rgba(244, 114, 182, .55);
+    box-shadow: 0 16px 40px rgba(219, 39, 119, .2);
+    color: #fff;
+  }
+  .inf-own-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .inf-own-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .inf-own-tab {
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(244, 114, 182, .4);
+    background: rgba(255, 255, 255, .06);
+    color: #f5d0fe;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .inf-own-tab.active {
+    background: linear-gradient(90deg, #ec4899, #8b5cf6);
+    color: #fff;
+    border-color: transparent;
+  }
+  .inf-req-card {
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(167, 139, 250, .28);
+    margin-bottom: 10px;
+  }
+  .inf-reply-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .inf-reply-row input {
+    flex: 1;
+    min-width: 180px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(34, 211, 238, .45);
+    background: #0b0719;
+    color: #fff;
+  }
+  .inf-send-reply {
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 10px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(90deg, #06b6d4, #3b82f6);
+  }
+  .inf-fiel-btn {
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 10px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(90deg, #16a34a, #22c55e);
+  }
+</style>
+<script id="infiel-owner-clean-js">
+(function(){
+  const KEY = (window.INF_CFG && window.INF_CFG.key) || "infiel60660983.";
+  const readJ = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; } };
+  const writeJ = (k, v) => {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+    if ("BroadcastChannel" in window) {
+      try { new BroadcastChannel("infiel_sync_v2").postMessage({ key: k, ts: Date.now() }); } catch {}
+    }
+  };
+
+  let activeTab = "cases";
+
+  const pickCases = () => {
+    const v2 = readJ("infiel_cases_queue_v2", []);
+    if (v2.length) return { key: "infiel_cases_queue_v2", list: v2, field: "verdict" };
+    return { key: "inf_cases_v3", list: readJ("inf_cases_v3", []), field: "ans" };
+  };
+
+  const renderProPanel = () => {
+    let box = document.getElementById("infOwnerPro");
+    if (!box) {
+      box = document.createElement("section");
+      box.id = "infOwnerPro";
+      box.className = "inf-own-pro";
+      document.body.appendChild(box);
+    }
+    const yape = readJ("inf_yape_pending_v2", null) || readJ("inf_yape_v3", null);
+    const codes = readJ("infiel_vip_registry_v2", []);
+    const { key: cKey, list: cases, field } = pickCases();
+    const fb = readJ("infiel_feedback_v1", []);
+
+    const yapeHtml = (yape && (yape.status === "pending"))
+      ? `<div class="inf-req-card">
+           <div style="font-weight:800;color:#fde047">⏱ Comprueba este Yape en un plazo de 1 minuto</div>
+           <div style="font-size:13px;margin:4px 0">Dígitos: <b>${yape.digits || yape.d || "---"}</b> · Cliente: <b>${yape.name || yape.n || "Cliente"}</b></div>
+           <button type="button" class="inf-fiel-btn" id="infProApproveYape">Aceptar pago y soltar código</button>
+         </div>`
+      : `<div class="inf-req-card" style="color:#cbd5e1;font-size:13px">Sin Yape pendiente por comprobar.</div>`;
+
+    const casesHtml = cases.length
+      ? cases.map((cs, i) => {
+          const name = cs.partnerName || cs.name || "Pareja";
+          const age = cs.age || "?";
+          const msg = cs[field] || cs.verdict || cs.ans || "En espera de respuesta";
+          return `
+            <div class="inf-req-card">
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <div><b>#${i + 1} ${name}</b> <span style="color:#f9a8d4">(${age} años)</span></div>
+                <button type="button" class="inf-fiel-btn" data-pro-fiel="${i}">100% fiel</button>
+              </div>
+              <div style="font-size:12px;color:#cbd5e1;margin-top:4px">${cs.notes || cs.phone || ""}</div>
+              <div style="font-size:12px;color:#86efac;margin-top:6px">Respuesta actual: ${msg}</div>
+              <div class="inf-reply-row">
+                <input type="text" data-reply-input="${i}" placeholder="Escribe un mensaje o veredicto para esta solicitud...">
+                <button type="button" class="inf-send-reply" data-reply-send="${i}">Enviar a solicitud</button>
+              </div>
+            </div>
+          `;
+        }).join("")
+      : `<div class="inf-req-card" style="color:#94a3b8;font-size:13px">Todavía no hay solicitudes de clientes.</div>`;
+
+    const codesHtml = codes.length
+      ? codes.slice(0, 10).map(c => `<div class="inf-req-card" style="font-size:13px"><b>${c.code}</b> · ${c.name || ""} · <span style="color:#4ade80">Estatus: Online</span></div>`).join("")
+      : `<div class="inf-req-card" style="color:#94a3b8;font-size:13px">Código VIP registrado: ninguno aún.</div>`;
+
+    const fbHtml = fb.length
+      ? fb.map((item, i) => `
+          <div class="inf-req-card">
+            <div style="font-size:13px"><b>Queja/mejora:</b> ${item.text}</div>
+            <div class="inf-reply-row">
+              <input type="text" data-fb-input="${i}" value="${item.reply || ""}" placeholder="Responder a este usuario...">
+              <button type="button" class="inf-send-reply" data-fb-send="${i}">Guardar respuesta</button>
+            </div>
+          </div>
+        `).join("")
+      : `<div class="inf-req-card" style="color:#94a3b8;font-size:13px">Sin quejas ni sugerencias por responder.</div>`;
+
+    const bodyTab = activeTab === "yape" ? yapeHtml : activeTab === "codes" ? codesHtml : activeTab === "fb" ? fbHtml : casesHtml;
+
+    box.innerHTML = `
+      <div class="inf-own-top">
+        <div>
+          <div style="font-weight:900;font-size:16px">👑 Panel del Dueño · Ordenado</div>
+          <div style="font-size:12px;color:#86efac">● Estatus: Online</div>
+        </div>
+        <button type="button" id="infProLock" class="inf-own-tab">Cerrar panel</button>
+      </div>
+      <div class="inf-own-tabs">
+        <button type="button" class="inf-own-tab ${activeTab==="cases"?"active":""}" data-tab="cases">Solicitudes (${cases.length})</button>
+        <button type="button" class="inf-own-tab ${activeTab==="yape"?"active":""}" data-tab="yape">Yape 1 min</button>
+        <button type="button" class="inf-own-tab ${activeTab==="codes"?"active":""}" data-tab="codes">Códigos VIP (${codes.length})</button>
+        <button type="button" class="inf-own-tab ${activeTab==="fb"?"active":""}" data-tab="fb">Quejas (${fb.length})</button>
+      </div>
+      ${bodyTab}
+    `;
+
+    box.querySelector("#infProLock").onclick = () => { box.style.display = "none"; };
+    box.querySelectorAll("[data-tab]").forEach(t => {
+      t.onclick = () => { activeTab = t.dataset.tab; renderProPanel(); };
+    });
+
+    box.querySelector("#infProApproveYape")?.addEventListener("click", () => {
+      const digits = yape.digits || yape.d || "000";
+      const code = `VIP-${digits}-${Math.floor(1000 + Math.random()*9000)}`;
+      const approved = { ...yape, status: "approved", code };
+      writeJ("infiel_yape_pending_v2", approved);
+      writeJ("inf_yape_v3", { ...approved, status: "ok" });
+      const list = readJ("infiel_vip_registry_v2", []);
+      list.unshift({ code, digits, name: yape.name || yape.n || "Cliente", status: "online", ts: Date.now() });
+      writeJ("infiel_vip_registry_v2", list);
+      alert("Código VIP registrado: " + code);
+      renderProPanel();
+    });
+
+    box.querySelectorAll("[data-pro-fiel]").forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.proFiel);
+        const cur = pickCases();
+        if (cur.list[idx]) {
+          cur.list[idx][cur.field] = "¡Felicidades! Tu pareja es 100% fiel.";
+          writeJ(cur.key, cur.list);
+          renderProPanel();
+        }
+      };
+    });
+
+    box.querySelectorAll("[data-reply-send]").forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.replySend);
+        const inp = box.querySelector(`[data-reply-input="${idx}"]`);
+        const msg = (inp?.value || "").trim();
+        if (!msg) return alert("Escribe un mensaje para enviar a la solicitud.");
+        const cur = pickCases();
+        if (cur.list[idx]) {
+          cur.list[idx][cur.field] = msg;
+          writeJ(cur.key, cur.list);
+          alert("Mensaje enviado a la solicitud.");
+          renderProPanel();
+        }
+      };
+    });
+
+    box.querySelectorAll("[data-fb-send]").forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.fbSend);
+        const inp = box.querySelector(`[data-fb-input="${idx}"]`);
+        const list = readJ("infiel_feedback_v1", []);
+        if (list[idx]) {
+          list[idx].reply = (inp?.value || "").trim() || "Respondido";
+          writeJ("infiel_feedback_v1", list);
+          renderProPanel();
+        }
+      };
+    });
+  };
+
+  const hookOwnerButtons = () => {
+    document.querySelectorAll("button").forEach(btn => {
+      if (btn.dataset.proHooked) return;
+      const txt = (btn.textContent || "").toLowerCase();
+      if (txt.includes("panel dueño") || txt.includes("panel del dueño") || txt.includes("entrar panel dueño")) {
+        btn.dataset.proHooked = "1";
+        btn.addEventListener("click", (ev) => {
+          const entered = prompt("Clave de dueño:");
+          if (entered !== KEY) return;
+          ev.stopImmediatePropagation();
+          renderProPanel();
+          document.getElementById("infOwnerPro").style.display = "block";
+        }, true);
+      }
+    });
+  };
+
+  new MutationObserver(hookOwnerButtons).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(hookOwnerButtons, 300);
+})();
+</script>
 </body></html>
