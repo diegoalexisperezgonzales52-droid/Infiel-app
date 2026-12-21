@@ -2343,4 +2343,88 @@ syncCfg(); renderHist(); ping();
   setTimeout(run, 900);
 })();
 </script>
+<style id="infiel-hide-below-css">
+  .inf-below-hidden {
+    display: none !important;
+  }
+  .inf-owner-float-btn {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 9998;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(20, 12, 42, .85);
+    color: #f9a8d4;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+<script id="infiel-hide-below-js">
+(function(){
+  const hideEverythingBelow = () => {
+    const landing = document.getElementById("infCleanLanding");
+    if (!landing) return;
+
+    // Ocultar hermanos posteriores de la portada
+    let cur = landing.nextElementSibling;
+    while (cur) {
+      if (
+        cur.id !== "infPopModal" &&
+        cur.id !== "infOwnerPro" &&
+        !cur.classList.contains("inf-hearts-bg") &&
+        !cur.classList.contains("inf-owner-float-btn")
+      ) {
+        cur.classList.add("inf-below-hidden");
+      }
+      cur = cur.nextElementSibling;
+    }
+
+    // Si la portada está dentro de un wrapper, ocultar lo que no sea ancestro o modal
+    let parent = landing.parentElement;
+    while (parent && parent !== document.body) {
+      Array.from(parent.children).forEach(ch => {
+        if (
+          ch === landing ||
+          ch.contains(landing) ||
+          ch.id === "infPopModal" ||
+          ch.id === "infOwnerPro" ||
+          ch.classList.contains("inf-hearts-bg") ||
+          ch.classList.contains("inf-owner-float-btn")
+        ) return;
+        ch.classList.add("inf-below-hidden");
+      });
+      parent = parent.parentElement;
+    }
+
+    // Botón discreto para abrir tu panel de dueño cuando lo necesites
+    if (!document.getElementById("infOwnerFloatBtn")) {
+      const btn = document.createElement("button");
+      btn.id = "infOwnerFloatBtn";
+      btn.type = "button";
+      btn.className = "inf-owner-float-btn";
+      btn.textContent = "Dueño";
+      btn.onclick = () => {
+        const key = prompt("Clave de dueño:");
+        if (key !== ((window.INF_CFG && window.INF_CFG.key) || "infiel60660983.")) {
+          return alert("Clave incorrecta.");
+        }
+        const panel = document.getElementById("infOwnerPro");
+        if (panel) {
+          panel.classList.remove("inf-below-hidden");
+          panel.style.display = "block";
+          panel.scrollIntoView({ behavior: "smooth" });
+        }
+      };
+      document.body.appendChild(btn);
+    }
+  };
+
+  new MutationObserver(hideEverythingBelow).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(hideEverythingBelow, 200);
+  setTimeout(hideEverythingBelow, 900);
+})();
+</script>
 </body></html>
