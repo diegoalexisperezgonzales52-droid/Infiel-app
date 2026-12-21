@@ -4,108 +4,307 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#07080f" />
-  <title>INFIEL // Portal Autónomo — Diego Pérez</title>
+  <title>INFIEL // Command Center — Diego Pérez</title>
   <style>
-    :root{--bg:#07080f;--surface:rgba(15,19,32,.86);--surface-2:rgba(9,12,22,.95);--border:rgba(148,163,184,.18);--text:#f8fafc;--muted:#94a3b8;--violet:#8b5cf6;--indigo:#6366f1;--ok:#10b981;--warn:#f59e0b;--err:#ef4444;--radius:22px}
-    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;overflow-x:hidden}
-    .fx-bg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(680px circle at 18% 12%,rgba(139,92,246,.24),transparent 55%),radial-gradient(560px circle at 85% 18%,rgba(34,211,238,.14),transparent 55%),var(--bg)}
+    :root{--bg:#06070d;--surface:rgba(15,19,34,.88);--surface-2:rgba(8,11,20,.96);--border:rgba(148,163,184,.18);--text:#f8fafc;--muted:#94a3b8;--violet:#8b5cf6;--indigo:#6366f1;--cyan:#22d3ee;--ok:#10b981;--warn:#f59e0b;--err:#ef4444;--r:20px}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;overflow-x:hidden}
+    .fx{position:fixed;inset:0;pointer-events:none;background:radial-gradient(720px circle at 15% 10%,rgba(139,92,246,.24),transparent 55%),radial-gradient(600px circle at 88% 18%,rgba(34,211,238,.14),transparent 55%),var(--bg)}
     .wm{position:fixed;inset:-30%;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);gap:68px;transform:rotate(-24deg);opacity:.05;user-select:none}
     .wm span{font-size:26px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;text-align:center;white-space:nowrap}
-    .wrap{position:relative;z-index:1;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px 14px 32px}
-    .card{width:100%;max-width:540px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 18px;backdrop-filter:blur(16px)}
-    .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-    .badge{font-size:12px;font-weight:800;color:#ddd6fe;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.38);padding:5px 11px;border-radius:999px}
+    .wrap{position:relative;z-index:1;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px 12px 34px}
+    .card{width:100%;max-width:760px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px 16px;backdrop-filter:blur(16px);box-shadow:0 28px 80px rgba(0,0,0,.62)}
+    .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .badge{font-size:12px;font-weight:800;letter-spacing:.06em;color:#ddd6fe;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.38);padding:5px 11px;border-radius:999px}
     .pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);padding:5px 11px;border-radius:999px;cursor:pointer}
     .dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
     .pill.ok .dot{background:var(--ok)}.pill.err .dot{background:var(--err)}
-    h1{margin:0 0 6px;font-size:26px;background:linear-gradient(90deg,#fff,#c4b5fd,#67e8f9);-webkit-background-clip:text;color:transparent}
-    .sub{margin:0 0 16px;font-size:13.5px;color:var(--muted)}
-    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface-2);padding:5px;border-radius:14px;border:1px solid var(--border);margin-bottom:16px}
-    .tab{border:0;background:0;color:var(--muted);font-weight:700;padding:9px;border-radius:10px;cursor:pointer}
-    .tab.active{background:rgba(139,92,246,.28);color:#fff}
+    h1{margin:0 0 4px;font-size:clamp(22px,5vw,30px);background:linear-gradient(90deg,#fff,#c4b5fd,#67e8f9);-webkit-background-clip:text;color:transparent}
+    .sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+    .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--surface-2);padding:5px;border-radius:14px;border:1px solid var(--border);margin-bottom:14px}
+    .tab{border:0;background:0;color:var(--muted);font-weight:700;font-size:12.5px;padding:9px 6px;border-radius:10px;cursor:pointer}
+    .tab.active{background:linear-gradient(135deg,rgba(139,92,246,.32),rgba(34,211,238,.16));color:#fff;border:1px solid rgba(139,92,246,.42)}
     .panel{display:none}.panel.active{display:block}
-    .row2{display:grid;grid-template-columns:1fr 120px;gap:10px}
-    .field{margin-bottom:12px}
-    label{display:block;font-size:12.5px;color:#cbd5e1;margin-bottom:5px;font-weight:600}
-    input,textarea{width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:13px;padding:12px;font-size:15px;font-family:inherit}
-    textarea{min-height:100px;resize:vertical}
-    .actions{display:grid;grid-template-columns:1fr auto;gap:8px}
-    .btn{border:0;border-radius:13px;padding:13px 16px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--violet),var(--indigo),#0891b2);cursor:pointer}
-    .ghost{border:1px solid var(--border);border-radius:13px;padding:12px;background:var(--surface-2);color:var(--muted);font-weight:700;cursor:pointer}
-    .alert{margin-top:12px;padding:12px;border-radius:13px;font-size:13px;display:none;justify-content:space-between;gap:8px;align-items:center}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+    .kpi{background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:10px}
+    .kpi small{display:block;color:var(--muted);font-size:11px}.kpi b{font-size:16px}
+    .row2{display:grid;grid-template-columns:1fr 125px;gap:10px}
+    .field{margin-bottom:11px}
+    label{display:block;font-size:12px;color:#cbd5e1;margin-bottom:5px;font-weight:600}
+    input,textarea,select{width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:14.5px;font-family:inherit}
+    textarea{min-height:96px;resize:vertical}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{flex:1;min-width:140px;border:0;border-radius:12px;padding:12px 15px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--violet),var(--indigo),#0891b2);cursor:pointer}
+    .ghost{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface-2);color:#cbd5e1;font-weight:700;font-size:12.5px;cursor:pointer}
+    .ghost.danger{border-color:rgba(239,68,68,.4);color:#fca5a5}
+    .alert{margin-top:12px;padding:11px 12px;border-radius:12px;font-size:13px;display:none;justify-content:space-between;gap:8px;align-items:center}
     .alert.show{display:flex}.alert.ok{background:rgba(16,185,129,.16);color:#a7f3d0}.alert.err{background:rgba(239,68,68,.16);color:#fecaca}.alert.info{background:rgba(34,211,238,.14);color:#a5f3fc}
     .copy{border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer}
-    .hist{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto}
-    .item{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;font-size:13px}
-    .foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+    .toolbar{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:10px}
+    .list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+    .item{background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:12px}
+    .item.vip{border-color:rgba(34,211,238,.45)}
+    .item-h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+    .tag{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(139,92,246,.2);color:#ddd6fe;font-weight:700}
+    .foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap;gap:8px}
     .wm-tag{color:#e2e8f0;font-weight:800;background:rgba(139,92,246,.16);padding:4px 10px;border-radius:999px}
     .foot a{color:#c4b5fd;text-decoration:none;font-weight:700}
+    @media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.tabs{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr}}
     @media(max-width:440px){.row2{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <div class="fx-bg"></div>
+  <div class="fx"></div>
   <div class="wm" aria-hidden="true"><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span><span>Diego Pérez</span></div>
   <div class="wrap"><main class="card">
-    <div class="top"><span class="badge">INFIEL // AUTÓNOMO</span><button id="pill" class="pill" type="button"><span class="dot"></span><span id="pingTxt">Verificando...</span></button></div>
-    <h1>Portal de Reportes</h1>
-    <p class="sub">Envío directo a Neon PostgreSQL, borrador local e historial en tu navegador.</p>
+    <div class="top"><span class="badge">INFIEL // COMMAND CENTER</span><button id="pill" class="pill" type="button"><span class="dot"></span><span id="pingTxt">Verificando...</span></button></div>
+    <h1>Portal &amp; Admin</h1>
+    <p class="sub">Registro persistente en Neon PostgreSQL, consola de administración, filtros, privacidad y exportación.</p>
     <div class="tabs">
       <button class="tab active" data-t="rep" type="button">Reportar</button>
+      <button class="tab" data-t="adm" type="button">Admin</button>
       <button class="tab" data-t="his" type="button">Historial (<span id="hCnt">0</span>)</button>
       <button class="tab" data-t="cfg" type="button">Ajustes</button>
     </div>
+
     <section id="p-rep" class="panel active">
+      <div class="kpis">
+        <div class="kpi"><small>Motor DB</small><b>Neon PG</b></div>
+        <div class="kpi"><small>Latencia</small><b id="lat">--</b></div>
+        <div class="kpi"><small>Local</small><b id="kLocal">0</b></div>
+        <div class="kpi"><small>Modo</small><b id="kMode">Público</b></div>
+      </div>
       <form id="f" novalidate>
         <div class="row2">
           <div class="field"><label for="nombre">Nombre *</label><input id="nombre" required maxlength="80" placeholder="Ej. Valeria" /></div>
           <div class="field"><label for="edad">Edad</label><input id="edad" type="number" min="1" max="120" placeholder="22" /></div>
         </div>
         <div class="field"><label for="tel">Teléfono *</label><input id="tel" type="tel" required maxlength="30" placeholder="999 888 777" /></div>
-        <div class="field"><label for="notas">Notas</label><textarea id="notas" maxlength="600" placeholder="Detalles clave..."></textarea></div>
+        <div class="field"><label for="notas">Notas</label><textarea id="notas" maxlength="600" placeholder="Detalles clave, contexto, evidencias..."></textarea></div>
         <div class="actions"><button id="send" class="btn" type="submit">Guardar caso en DB</button><button id="clr" class="ghost" type="button">Limpiar</button></div>
         <div id="al" class="alert"><span id="alTxt"></span><button id="cp" class="copy" type="button" style="display:none">Copiar ID</button></div>
       </form>
     </section>
-    <section id="p-his" class="panel">
-      <div style="display:flex;gap:8px;margin-bottom:10px"><button id="exp" class="ghost" type="button">Exportar JSON</button><button id="delH" class="ghost" type="button">Borrar</button></div>
-      <div id="hist" class="hist"></div>
+
+    <section id="p-adm" class="panel">
+      <div class="field">
+        <label for="admKey">Clave de administrador (solo en memoria de esta sesión)</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="admKey" type="password" placeholder="Ingresa tu ADMIN_KEY..." style="flex:1;min-width:200px" />
+          <button id="loadAdm" class="btn" type="button" style="flex:0 0 auto">Sincronizar DB</button>
+          <button id="lockAdm" class="ghost danger" type="button">Bloquear</button>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><small>Total visibles</small><b id="aTotal">0</b></div>
+        <div class="kpi"><small>Con notas</small><b id="aNotes">0</b></div>
+        <div class="kpi"><small>Marcados VIP</small><b id="aVip">0</b></div>
+        <div class="kpi"><small>Fuente</small><b id="aSrc">Local</b></div>
+      </div>
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="Buscar por nombre, teléfono, ID o notas..." />
+        <select id="flt">
+          <option value="all">Todos</option>
+          <option value="vip">Solo VIP</option>
+          <option value="notes">Con notas</option>
+          <option value="age">Con edad</option>
+        </select>
+        <button id="privBtn" class="ghost" type="button">Ocultar tel</button>
+      </div>
+      <div class="actions" style="margin-bottom:10px">
+        <button id="expJson" class="ghost" type="button">Exportar JSON</button>
+        <button id="expCsv" class="ghost" type="button">Exportar CSV</button>
+        <button id="copyAllBtn" class="ghost" type="button">Copiar resumen</button>
+      </div>
+      <div id="admStatus" class="alert"><span id="admStatusTxt"></span></div>
+      <div id="admList" class="list"></div>
     </section>
+
+    <section id="p-his" class="panel">
+      <div class="actions" style="margin-bottom:10px">
+        <button id="expHis" class="ghost" type="button">Exportar JSON</button>
+        <button id="delH" class="ghost danger" type="button">Borrar historial</button>
+      </div>
+      <div id="hist" class="list"></div>
+    </section>
+
     <section id="p-cfg" class="panel">
       <div class="field"><label for="apiInp">URL base de la API</label><input id="apiInp" type="url" /></div>
-      <div style="display:flex;gap:8px"><button id="saveApi" class="btn" type="button">Guardar</button><button id="rstApi" class="ghost" type="button">Defecto</button></div>
+      <div class="actions">
+        <button id="saveApi" class="btn" type="button">Guardar API</button>
+        <button id="rstApi" class="ghost" type="button">Restaurar defecto</button>
+      </div>
     </section>
+
     <div class="foot"><span class="wm-tag">© Diego Pérez</span><a id="panelA" href="https://infiel-api.onrender.com/panel" target="_blank" rel="noopener">Abrir /panel →</a></div>
   </main></div>
 <script>
-const DEF="https://infiel-api.onrender.com",K_D="infiel_d",K_H="infiel_h",K_A="infiel_a";
+const DEF="https://infiel-api.onrender.com",K_H="infiel_h",K_A="infiel_a",K_D="infiel_d",K_V="infiel_vip";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const api=()=>((localStorage.getItem(K_A)||DEF).trim().replace(/\/+$/,""))||DEF;
 const syncA=()=>{ $("#apiInp").value=api(); $("#panelA").href=api()+"/panel"; }; syncA();
-$$(".tab").forEach(b=>b.onclick=()=>{ $$(".tab").forEach(x=>x.classList.toggle("active",x===b)); $$(".panel").forEach(p=>p.classList.toggle("active",p.id==="p-"+b.dataset.t)); if(b.dataset.t==="his") renderH(); });
-const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const getH=()=>{ try{return JSON.parse(localStorage.getItem(K_H)||"[]")}catch{return[]} };
-function renderH(){ const list=getH(); $("#hCnt").textContent=list.length; $("#hist").innerHTML=list.length?list.map(i=>`<div class="item"><b>${esc(i.nombre)}</b> · ${esc(i.tel)}<div style="color:#94a3b8;font-size:11px">${esc(i.id||"—")} · ${esc(i.fecha||"")}</div>${i.notas?`<div style="margin-top:4px">${esc(i.notas)}</div>`:""}</div>`).join(""):`<div class="item">Sin envíos en este dispositivo.</div>`; }
+const getV=()=>{ try{return JSON.parse(localStorage.getItem(K_V)||"[]")}catch{return[]} };
+const setV=a=>localStorage.setItem(K_V,JSON.stringify([...new Set(a)]));
+
+let admSessionKey="",remoteCases=[],hidePhones=false,lastId="";
+const admMsg=(t,txt)=>{ const el=$("#admStatus"); el.className="alert show "+t; $("#admStatusTxt").textContent=txt; };
+const maskPhone=p=>!hidePhones?String(p||""):String(p||"").replace(/.(?=.{3})/g,"•");
+
+$$(".tab").forEach(b=>b.onclick=()=>{
+  $$(".tab").forEach(x=>x.classList.toggle("active",x===b));
+  $$(".panel").forEach(p=>p.classList.toggle("active",p.id==="p-"+b.dataset.t));
+  if(b.dataset.t==="his") renderH();
+  if(b.dataset.t==="adm") renderAdm();
+});
+
+function renderH(){
+  const list=getH(); $("#hCnt").textContent=list.length; $("#kLocal").textContent=list.length;
+  $("#hist").innerHTML=list.length?list.map(i=>`<div class="item"><b>${esc(i.nombre)}</b> · ${esc(maskPhone(i.telefono||i.tel))}<div style="color:#94a3b8;font-size:11px">${esc(i.id||"—")} · ${esc(i.fecha||"")}</div>${i.notas?`<div style="margin-top:4px">${esc(i.notas)}</div>`:""}</div>`).join(""):`<div class="item">Sin envíos en este dispositivo.</div>`;
+}
 renderH();
-let lastId="";
+
+function mergedCases(){
+  const src=remoteCases.length?remoteCases:getH();
+  return src.map((x,idx)=>({
+    id:x.id||`local-${idx}`,
+    nombre:x.nombre||"Sin nombre",
+    edad:x.edad??"",
+    telefono:x.telefono||x.tel||"",
+    notas:x.notas||"",
+    fecha:x.fecha||x.created_at||""
+  }));
+}
+
+function filteredCases(){
+  const q=($("#q").value||"").trim().toLowerCase(), flt=$("#flt").value, vip=new Set(getV());
+  return mergedCases().filter(c=>{
+    const isVip=vip.has(String(c.id));
+    if(flt==="vip"&&!isVip)return false;
+    if(flt==="notes"&&!c.notas)return false;
+    if(flt==="age"&&!c.edad)return false;
+    if(!q)return true;
+    return [c.id,c.nombre,c.telefono,c.notas].some(v=>String(v).toLowerCase().includes(q));
+  });
+}
+
+function renderAdm(){
+  const all=mergedCases(), list=filteredCases(), vip=new Set(getV());
+  $("#aTotal").textContent=list.length;
+  $("#aNotes").textContent=all.filter(x=>x.notas).length;
+  $("#aVip").textContent=all.filter(x=>vip.has(String(x.id))).length;
+  $("#aSrc").textContent=remoteCases.length?"Neon API":"Local";
+  $("#kMode").textContent=admSessionKey?"Admin":"Público";
+
+  $("#admList").innerHTML=list.length?list.map(c=>{
+    const isVip=vip.has(String(c.id));
+    return `<article class="item ${isVip?"vip":""}">
+      <div class="item-h">
+        <div><b>${esc(c.nombre)}</b> ${c.edad?`<span class="tag">${esc(c.edad)}a</span>`:""} ${isVip?`<span class="tag" style="background:rgba(34,211,238,.2);color:#a5f3fc">VIP</span>`:""}</div>
+        <span style="font-size:12.5px;color:#cbd5e1">${esc(maskPhone(c.telefono))}</span>
+      </div>
+      <div style="color:#94a3b8;font-size:11px;margin-top:4px">ID: ${esc(c.id)} ${c.fecha?`· ${esc(c.fecha)}`:""}</div>
+      ${c.notas?`<div style="margin-top:6px;font-size:13px">${esc(c.notas)}</div>`:""}
+      <div class="actions" style="margin-top:8px">
+        <button class="ghost" type="button" onclick="toggleVip('${esc(c.id)}')">${isVip?"Quitar VIP":"Marcar VIP"}</button>
+        <button class="ghost" type="button" onclick="copyCase('${esc(c.id)}')">Copiar ficha</button>
+        ${admSessionKey?`<button class="ghost danger" type="button" onclick="delRemote('${esc(c.id)}')">Eliminar</button>`:""}
+      </div>
+    </article>`;
+  }).join(""):`<div class="item">No hay casos que coincidan con el filtro.</div>`;
+}
+
+window.toggleVip=id=>{ const v=getV(),s=String(id); setV(v.includes(s)?v.filter(x=>x!==s):[...v,s]); renderAdm(); };
+window.copyCase=async id=>{
+  const c=mergedCases().find(x=>String(x.id)===String(id)); if(!c)return;
+  const txt=`Caso ${c.nombre} | Tel: ${c.telefono} | Edad: ${c.edad||"—"} | ID: ${c.id} | Notas: ${c.notas||"—"}`;
+  try{await navigator.clipboard.writeText(txt);admMsg("ok","Ficha copiada al portapapeles.");}catch{admMsg("info",txt);}
+};
+
+window.delRemote=async id=>{
+  if(!admSessionKey)return admMsg("err","Ingresa ADMIN_KEY primero.");
+  try{
+    const r=await fetch(`${api()}/api/casos/${encodeURIComponent(id)}`,{method:"DELETE",headers:{"x-admin-key":admSessionKey,"Authorization":"Bearer "+admSessionKey}});
+    if(!r.ok)return admMsg("err",`No se pudo eliminar en API (HTTP ${r.status}).`);
+    remoteCases=remoteCases.filter(x=>String(x.id)!==String(id));
+    renderAdm(); admMsg("ok","Caso eliminado en Neon.");
+  }catch{admMsg("err","Error de red al eliminar.");}
+};
+
+$("#loadAdm").onclick=async()=>{
+  const key=$("#admKey").value.trim();
+  if(!key)return admMsg("err","Escribe tu ADMIN_KEY (ej. infiel60660983.).");
+  admSessionKey=key; admMsg("info","Consultando /api/casos con credencial...");
+  try{
+    const r=await fetch(`${api()}/api/casos`,{headers:{"x-admin-key":key,"Authorization":"Bearer "+key,"cache":"no-store"}});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)return admMsg("err",d.error||`API rechazó el acceso (HTTP ${r.status}). Mostrando historial local.`);
+    remoteCases=Array.isArray(d)?d:(Array.isArray(d.casos)?d.casos:[]);
+    renderAdm(); admMsg("ok",`Sincronizado: ${remoteCases.length} casos desde Neon.`);
+  }catch{admMsg("err","Sin conexión con la API. Mostrando historial local.");renderAdm();}
+};
+
+$("#lockAdm").onclick=()=>{ admSessionKey=""; remoteCases=[]; $("#admKey").value=""; renderAdm(); admMsg("info","Sesión admin bloqueada."); };
+$("#q").oninput=renderAdm; $("#flt").onchange=renderAdm;
+$("#privBtn").onclick=()=>{ hidePhones=!hidePhones; $("#privBtn").textContent=hidePhones?"Mostrar tel":"Ocultar tel"; renderH(); renderAdm(); };
+
+function downloadFile(name,content,type){
+  const b=new Blob([content],{type}),u=URL.createObjectURL(b),a=document.createElement("a");
+  a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);
+}
+$("#expJson").onclick=()=>downloadFile("casos-admin-diego-perez.json",JSON.stringify(filteredCases(),null,2),"application/json");
+$("#expCsv").onclick=()=>{
+  const rows=filteredCases(),csv=["id,nombre,edad,telefono,fecha,notas",...rows.map(r=>[r.id,r.nombre,r.edad,r.telefono,r.fecha,r.notas].map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","))].join("\n");
+  downloadFile("casos-admin-diego-perez.csv",csv,"text/csv;charset=utf-8");
+};
+$("#copyAllBtn").onclick=async()=>{
+  const rows=filteredCases();
+  const txt=`Resumen Diego Pérez (${rows.length} casos)\n`+rows.map((r,i)=>`${i+1}. ${r.nombre} | ${r.telefono} | ${r.id}`).join("\n");
+  try{await navigator.clipboard.writeText(txt);admMsg("ok","Resumen copiado.");}catch{admMsg("info",txt);}
+};
+$("#expHis").onclick=()=>downloadFile("historial-diego-perez.json",JSON.stringify(getH(),null,2),"application/json");
+$("#delH").onclick=()=>{ localStorage.removeItem(K_H); renderH(); renderAdm(); };
+
 const alertBox=(t,txt,id="")=>{ const el=$("#al"); el.className="alert show "+t; $("#alTxt").textContent=txt; lastId=id; $("#cp").style.display=id?"inline-block":"none"; $("#cp").textContent="Copiar ID"; };
-$("#cp").onclick=async()=>{ if(!lastId)return; try{await navigator.clipboard.writeText(lastId);$("#cp").textContent="¡Copiado!";}catch{alert(lastId);} };
+$("#cp").onclick=async()=>{ if(!lastId)return; try{await navigator.clipboard.writeText(lastId);$("#cp").textContent="¡Copiado!";}catch{alertBox("info",lastId);} };
 const saveD=()=>localStorage.setItem(K_D,JSON.stringify({n:$("#nombre").value,e:$("#edad").value,t:$("#tel").value,o:$("#notas").value}));
 (()=>{ try{const d=JSON.parse(localStorage.getItem(K_D)||"null");if(!d)return;$("#nombre").value=d.n||"";$("#edad").value=d.e||"";$("#tel").value=d.t||"";$("#notas").value=d.o||"";}catch{} })();
 ["#nombre","#edad","#tel","#notas"].forEach(s=>$(s).addEventListener("input",saveD));
 $("#clr").onclick=()=>{ $("#f").reset(); localStorage.removeItem(K_D); $("#al").className="alert"; };
-$("#exp").onclick=()=>{ const b=new Blob([JSON.stringify(getH(),null,2)],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="casos-diego-perez.json";a.click();URL.revokeObjectURL(u); };
-$("#delH").onclick=()=>{ localStorage.removeItem(K_H); renderH(); };
-$("#saveApi").onclick=()=>{ const v=$("#apiInp").value.trim().replace(/\/+$/,""); if(!/^https?:\/\//.test(v))return alert("URL inválida"); localStorage.setItem(K_A,v); syncA(); ping(); };
+
+$("#saveApi").onclick=()=>{ const v=$("#apiInp").value.trim().replace(/\/+$/,""); if(!/^https?:\/\//.test(v))return alertBox("err","URL inválida."); localStorage.setItem(K_A,v); syncA(); ping(); alertBox("ok","API actualizada."); };
 $("#rstApi").onclick=()=>{ localStorage.removeItem(K_A); syncA(); ping(); };
-async function ping(){ const p=$("#pill"); p.className="pill"; $("#pingTxt").textContent="Despertando..."; try{ const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000); const r=await fetch(api()+"/health",{signal:c.signal,cache:"no-store"}); clearTimeout(tm); p.className=r.ok?"pill ok":"pill err"; $("#pingTxt").textContent=r.ok?"API + DB Online":"HTTP "+r.status; }catch{ p.className="pill err"; $("#pingTxt").textContent="Offline"; } }
+
+async function ping(){
+  const p=$("#pill"); p.className="pill"; $("#pingTxt").textContent="Despertando...";
+  const t0=performance.now();
+  try{
+    const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);
+    const r=await fetch(api()+"/health",{signal:c.signal,cache:"no-store"}); clearTimeout(tm);
+    $("#lat").textContent=Math.round(performance.now()-t0)+" ms";
+    p.className=r.ok?"pill ok":"pill err"; $("#pingTxt").textContent=r.ok?"API + DB Online":"HTTP "+r.status;
+  }catch{ $("#lat").textContent="timeout"; p.className="pill err"; $("#pingTxt").textContent="Offline"; }
+}
 $("#pill").onclick=ping; ping();
-$("#f").onsubmit=async e=>{ e.preventDefault(); const nombre=$("#nombre").value.trim(),tel=$("#tel").value.trim(),notas=$("#notas").value.trim(),ev=$("#edad").value.trim(),edad=ev?Number(ev):null; if(!nombre||!tel)return alertBox("err","Completa Nombre y Teléfono."); $("#send").disabled=true; $("#send").textContent="Enviando..."; alertBox("info","Guardando en Neon...");
-  try{ let r=await fetch(api()+"/api/casos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nombre,edad,telefono:tel,notas})});
-    if(!r.ok&&(r.status===502||r.status===503||r.status===504)){ await ping(); r=await fetch(api()+"/api/casos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nombre,edad,telefono:tel,notas})}); }
-    const d=await r.json().catch(()=>({})); if(!r.ok)return alertBox("err",d.error||"Error HTTP "+r.status);
-    const list=getH(); list.unshift({id:d.id||"",nombre,edad,tel,notas,fecha:new Date().toLocaleString()}); localStorage.setItem(K_H,JSON.stringify(list.slice(0,100))); renderH();
-    $("#f").reset(); localStorage.removeItem(K_D); ping(); alertBox("ok","Guardado en Neon.",d.id||"");
-  }catch{ alertBox("err","Error de red. Toca el estado y reintenta."); }finally{ $("#send").disabled=false; $("#send").textContent="Guardar caso en DB"; }
+
+$("#f").onsubmit=async e=>{
+  e.preventDefault();
+  const nombre=$("#nombre").value.trim(),telefono=$("#tel").value.trim(),notas=$("#notas").value.trim(),ev=$("#edad").value.trim(),edad=ev?Number(ev):null;
+  if(!nombre||!telefono)return alertBox("err","Completa Nombre y Teléfono.");
+  $("#send").disabled=true; $("#send").textContent="Enviando..."; alertBox("info","Guardando en Neon...");
+  try{
+    const payload=JSON.stringify({nombre,edad,telefono,notas});
+    let r=await fetch(api()+"/api/casos",{method:"POST",headers:{"Content-Type":"application/json"},body:payload});
+    if(!r.ok&&(r.status===502||r.status===503||r.status===504)){ await ping(); r=await fetch(api()+"/api/casos",{method:"POST",headers:{"Content-Type":"application/json"},body:payload}); }
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)return alertBox("err",d.error||"Error HTTP "+r.status);
+    const list=getH(); list.unshift({id:d.id||"",nombre,edad,telefono,notas,fecha:new Date().toLocaleString()});
+    localStorage.setItem(K_H,JSON.stringify(list.slice(0,200)));
+    renderH(); if(remoteCases.length){ remoteCases.unshift({id:d.id||"",nombre,edad,telefono,notas,fecha:new Date().toISOString()}); renderAdm(); }
+    $("#f").reset(); localStorage.removeItem(K_D); ping();
+    alertBox("ok","Guardado en Neon.",d.id||"");
+  }catch{ alertBox("err","Error de red. Toca el estado y reintenta."); }
+  finally{ $("#send").disabled=false; $("#send").textContent="Guardar caso en DB"; }
 };
 </script></body></html>
