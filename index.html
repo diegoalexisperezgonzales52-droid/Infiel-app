@@ -199,6 +199,14 @@
       <div><label>Yape / Plin</label><input id="cfgYape" /></div>
       <div><label>Binance Pay</label><input id="cfgBinance" /></div>
     </div>
+    
+<div class="item" style="margin-top:10px">
+  <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer">
+    <input id="extraPayToggle" type="checkbox" style="width:auto" />
+    <span>Activar métodos de pago extra (Plin, BCP, Prexpe, Binance, PayPal)</span>
+  </label>
+</div>
+
     <div class="actions" style="grid-template-columns:1fr 1fr">
       <button id="saveCfg" class="btn" type="button">Guardar</button>
       <button id="rstApi" class="btn sec" type="button">Restaurar</button>
@@ -426,6 +434,65 @@ syncCfg(); renderHist(); ping();
     if (e.target.closest(".pay-card, .plan-card, #goVipBtn")) setTimeout(syncVip, 20);
   });
   setTimeout(syncVip, 150);
+})();
+</script>
+
+
+<script id="infiel-yape-only-js">
+(function(){
+  const K_EXTRA = "infiel_extra_pay_enabled";
+  const payGrid = document.querySelector(".pay-grid");
+  const toggle = document.getElementById("extraPayToggle");
+
+  const applyPayMode = () => {
+    const enabled = localStorage.getItem(K_EXTRA) === "1";
+    if (toggle) toggle.checked = enabled;
+
+    document.querySelectorAll(".pay-card").forEach((btn) => {
+      const m = (btn.dataset.m || "").toLowerCase();
+      const isYape = m === "yape";
+      btn.style.display = (isYape || enabled) ? "" : "none";
+      if (!enabled && !isYape) btn.classList.remove("active");
+      if (!enabled && isYape) btn.classList.add("active");
+    });
+
+    const badge = document.getElementById("payBadge");
+    const val = document.getElementById("payValue");
+    const note = document.getElementById("payNote");
+    const active = document.querySelector(".pay-card.active");
+    const m = (active?.dataset.m || "yape").toLowerCase();
+
+    if (!enabled || m === "yape") {
+      if (badge) badge.textContent = "YAPE ACTIVO";
+      if (val) val.textContent = "944 298 530";
+      if (note) note.textContent = "Titular: Diego Pérez · VIP Permanente S/ 1.50 · WA +51 917 472 618";
+    } else {
+      if (badge) badge.textContent = m.toUpperCase() + " (EXTRA)";
+      if (note) note.textContent = "Método extra activado por dueño · VIP Permanente S/ 1.50";
+    }
+  };
+
+  if (toggle) {
+    toggle.addEventListener("change", () => {
+      localStorage.setItem(K_EXTRA, toggle.checked ? "1" : "0");
+      applyPayMode();
+    });
+  }
+
+  // Permitir activar también vía query (?extraPay=1) o hash desde panel
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get("extraPay") === "1") localStorage.setItem(K_EXTRA, "1");
+    if (q.get("extraPay") === "0") localStorage.removeItem(K_EXTRA);
+  } catch {}
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".pay-card, .plan-card, #goVipBtn, [data-t='vip'], [data-t='cfg']")) {
+      setTimeout(applyPayMode, 25);
+    }
+  });
+
+  setTimeout(applyPayMode, 180);
 })();
 </script>
 
