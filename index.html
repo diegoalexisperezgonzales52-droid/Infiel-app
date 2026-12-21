@@ -1946,4 +1946,156 @@ syncCfg(); renderHist(); ping();
   setTimeout(hookOwnerButtons, 300);
 })();
 </script>
+<style id="infiel-step-focus-css">
+  .inf-wa-share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin: 10px 0 12px;
+    padding: 11px 14px;
+    border-radius: 13px;
+    border: 0;
+    background: linear-gradient(90deg, #16a34a, #25d366);
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(37, 211, 102, .28);
+    cursor: pointer;
+  }
+  .inf-step-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  .inf-step-chip {
+    flex: 1;
+    min-width: 110px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    border: 1px solid rgba(244, 114, 182, .45);
+    background: rgba(255, 255, 255, .06);
+    color: #fbcfe8;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .inf-step-chip.done {
+    background: linear-gradient(90deg, rgba(236,72,153,.35), rgba(139,92,246,.35));
+    border-color: #f472b6;
+    color: #fff;
+  }
+  .inf-step-feed {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(15, 10, 32, .9);
+    border: 1px solid rgba(34, 211, 238, .35);
+    font-size: 12.5px;
+    color: #e2e8f0;
+  }
+  .inf-step-feed div { padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,.08); }
+  .inf-step-feed div:last-child { border-bottom: 0; }
+  .inf-hidden-until-step { display: none !important; }
+  .inf-unlocked-step { display: block !important; }
+</style>
+<script id="infiel-step-focus-js">
+(function(){
+  const SHARE_URL = "https://infiel-app.onrender.com/";
+  const SHARE_TEXT = encodeURIComponent("Descubre si tu pareja te es infiel aquí: " + SHARE_URL);
+  const unlocked = new Set(["focus"]);
+
+  const findYapeCard = () => Array.from(document.querySelectorAll("div,section,article")).find(el => {
+    const t = el.textContent || "";
+    return t.includes("YAPE ACTIVO") && t.includes("944 298 530") && t.length < 2600;
+  });
+
+  const findCaseCard = () => Array.from(document.querySelectorAll("div,section,article,form")).find(el => {
+    const t = el.textContent || "";
+    return (t.includes("Guardar caso en DB") || t.includes("Descubre ahora si tu pareja te es infiel")) && t.length < 3200;
+  });
+
+  const applyVisibility = () => {
+    const yapeCard = findYapeCard();
+    const fbBox = document.getElementById("infFeedbackBox");
+    const vipBox = document.getElementById("infVipCleanBox");
+
+    if (yapeCard) {
+      if (unlocked.has("yape")) {
+        yapeCard.classList.remove("inf-hidden-until-step");
+        yapeCard.classList.add("inf-unlocked-step");
+      } else {
+        yapeCard.classList.add("inf-hidden-until-step");
+        yapeCard.classList.remove("inf-unlocked-step");
+      }
+    }
+    if (fbBox) {
+      fbBox.style.display = unlocked.has("feedback") ? "block" : "none";
+    }
+    if (vipBox) {
+      vipBox.style.display = unlocked.has("yape") ? "block" : "none";
+    }
+  };
+
+  const renderFeed = (feedEl) => {
+    const cases = JSON.parse(localStorage.getItem("infiel_cases_queue_v2") || localStorage.getItem("inf_cases_v3") || "[]");
+    const rows = [
+      "1. Enfoque inicial: revisa si tu pareja te es infiel y envía sus datos."
+    ];
+    if (unlocked.has("signals")) {
+      rows.push("2. Señales activadas: " + (cases[0] ? `Caso ${cases[0].partnerName || cases[0].name || "registrado"} en revisión.` : "Completa nombre, edad y notas para sumar el primer análisis."));
+    }
+    if (unlocked.has("yape")) {
+      rows.push("3. Yape VIP habilitado: escanea el QR, pon los 3 dígitos y espera tu código en 1 minuto.");
+    }
+    if (unlocked.has("feedback")) {
+      rows.push("4. Buzón abierto: pide mejoras o más opciones y revisa las respuestas del dueño.");
+    }
+    feedEl.innerHTML = rows.map(r => `<div>${r}</div>`).join("");
+  };
+
+  const mountFocusControls = () => {
+    const caseCard = findCaseCard();
+    if (!caseCard || document.getElementById("infFocusStepper")) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "infFocusStepper";
+    wrap.innerHTML = `
+      <a class="inf-wa-share-btn" href="https://wa.me/?text=${SHARE_TEXT}" target="_blank" rel="noopener">
+        💚 Compartir página por WhatsApp
+      </a>
+      <div class="inf-step-bar">
+        <button type="button" class="inf-step-chip done" data-step="signals">1. Ver señales</button>
+        <button type="button" class="inf-step-chip" data-step="yape">2. Activar Yape VIP</button>
+        <button type="button" class="inf-step-chip" data-step="feedback">3. Quejas y opciones</button>
+      </div>
+      <div class="inf-step-feed" id="infStepFeed"></div>
+    `;
+    caseCard.appendChild(wrap);
+
+    const feedEl = wrap.querySelector("#infStepFeed");
+    wrap.querySelectorAll("[data-step]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const st = btn.dataset.step;
+        unlocked.add(st);
+        btn.classList.add("done");
+        applyVisibility();
+        renderFeed(feedEl);
+      });
+    });
+
+    applyVisibility();
+    renderFeed(feedEl);
+  };
+
+  new MutationObserver(() => {
+    mountFocusControls();
+    applyVisibility();
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(() => { mountFocusControls(); applyVisibility(); }, 300);
+})();
+</script>
 </body></html>
