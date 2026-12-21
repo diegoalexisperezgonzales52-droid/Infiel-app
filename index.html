@@ -5,335 +5,260 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>INFIEL // VIP + COMMAND</title>
   <style>
-    :root{--bg:#090813;--card:#121022;--line:#262242;--txt:#f4f3ff;--mut:#9c96be;--acc:#7c5cff;--acc2:#22d3ee;--ok:#10b981;--err:#ef4444}
+    :root{--bg:#070611;--card:#121024;--card2:#0b0918;--line:#29244b;--txt:#f5f4ff;--mut:#9b95c2;--acc:#7c5cff;--acc2:#22d3ee;--pink:#ec4899;--ok:#10b981;--err:#ef4444}
     *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at top,#1b1438 0%,var(--bg) 58%);color:var(--txt);min-height:100vh;padding:16px}
-    .wrap{max-width:740px;margin:0 auto}
-    .panel{background:rgba(18,16,34,.95);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 48px rgba(0,0,0,.45)}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(800px 380px at 15% -5%,rgba(124,92,255,.28),transparent 60%),var(--bg);color:var(--txt);min-height:100vh;padding:14px}
+    .wrap{max-width:820px;margin:0 auto}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
     .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-    .badge{font-size:11px;letter-spacing:.12em;color:var(--acc2);font-weight:700;text-transform:uppercase}
-    .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#17142c;color:var(--txt);font-size:12px;cursor:pointer}
-    .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
-    .pill.ok{border-color:rgba(16,185,129,.5)}.pill.ok .dot{background:var(--ok)}
-    .pill.err{border-color:rgba(239,68,68,.55)}.pill.err .dot{background:var(--err)}
-    h1{margin:12px 0 6px;font-size:26px}
-    p.sub{margin:0 0 14px;color:var(--mut);font-size:14px}
-    .cmd{display:flex;gap:8px;margin-bottom:14px}
-    .cmd input{flex:1;background:#0d0b1a;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 12px}
-    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-    .tab{background:#151228;border:1px solid var(--line);color:var(--txt);padding:11px;border-radius:12px;font-weight:600;cursor:pointer}
-    .tab.active{background:linear-gradient(90deg,rgba(124,92,255,.35),rgba(34,211,238,.2));border-color:var(--acc)}
-    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
-    .stat{background:#0e0c1c;border:1px solid var(--line);border-radius:12px;padding:12px}
-    .stat small{display:block;color:var(--mut);font-size:11px}
-    .stat strong{font-size:18px;word-break:break-word}
-    .view{display:none}.view.active{display:block}
-    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    label{display:block;font-size:12px;color:var(--mut);margin:10px 0 5px}
-    input,textarea{width:100%;background:#0d0b1a;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 12px;font-size:14px}
-    textarea{min-height:92px;resize:vertical}
-    .actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-    .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(90deg,var(--acc),var(--acc2))}
-    .btn.sec{background:#1c1833;border:1px solid var(--line)}
-    .msg{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13px;display:none;white-space:pre-wrap;word-break:break-word}
+    .badge{font-size:11px;letter-spacing:.14em;color:var(--acc2);font-weight:800;text-transform:uppercase}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:12px;cursor:pointer}
+    .pill .dot{width:8px;height:8px;border-radius:50%;background:#777}
+    .pill.ok .dot{background:var(--ok)}.pill.err .dot{background:var(--err)}
+    .cmd,.tabs,.stats,.grid2,.grid3,.pay-grid,.actions{display:grid;gap:8px}
+    .cmd{grid-template-columns:1fr auto;margin:12px 0}
+    .tabs{grid-template-columns:repeat(5,1fr);margin-bottom:12px}
+    .stats{grid-template-columns:repeat(4,1fr);margin-bottom:14px}
+    .grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:repeat(3,1fr)}
+    .pay-grid{grid-template-columns:repeat(3,1fr);margin:8px 0 12px}
+    .stat,.item,.wallet-box,.plan-card,.pay-card{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:11px}
+    .pay-card,.plan-card,.tab{cursor:pointer;color:var(--txt)}
+    .tab.active,.pay-card.active{border-color:var(--acc2);background:rgba(34,211,238,.12)}
+    .plan-card.active{border-color:var(--pink);background:rgba(236,72,153,.12)}
+    label{display:block;font-size:12px;color:var(--mut);margin:9px 0 4px}
+    input,textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:10px 12px}
+    .btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+    .btn.sec{background:#191630;border:1px solid var(--line)}
+    .msg{margin-top:12px;padding:10px 12px;border-radius:12px;display:none;white-space:pre-wrap}
     .msg.ok{display:block;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4)}
     .msg.err{display:block;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4)}
-    .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+    .view{display:none}.view.active{display:block}
+    .foot{display:flex;justify-content:space-between;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
     .foot a{color:var(--acc2);text-decoration:none}
-    .item{background:#0e0c1c;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px}
-    code{background:#18142e;padding:2px 6px;border-radius:6px}
-    @media (max-width:560px){.grid2,.tabs{grid-template-columns:1fr}}
+    @media(max-width:640px){.tabs,.stats,.grid2,.grid3,.pay-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <main class="panel">
-      <div class="top">
-        <span class="badge">INFIEL // VIP + COMMAND</span>
-        <button id="pill" class="pill" type="button"><span class="dot"></span><span id="pingTxt">Verificando...</span></button>
-      </div>
-
-      <h1>Portal, VIP &amp; Admin</h1>
-      <p class="sub">Comandos rápidos, sala VIP, pagos por Yape y consola conectada a Neon.</p>
-
-      <div class="cmd">
-        <input id="cmdInp" type="text" placeholder="Comando: /vip /feed /radar /yape /precio 15 /ping" />
-        <button id="cmdBtn" class="btn sec" type="button">Ejecutar</button>
-      </div>
-
-      <nav class="tabs" aria-label="Secciones">
-        <button class="tab active" data-t="rep" type="button">Reportar</button>
-        <button class="tab" data-t="vip" type="button">VIP 🔒</button>
-        <button class="tab" data-t="adm" type="button">Admin</button>
-        <button class="tab" data-t="his" type="button">Historial (<span id="hCnt">0</span>)</button>
-        <button class="tab" data-t="cfg" type="button">Ajustes</button>
-      </nav>
-
-      <section class="stats">
-        <div class="stat"><small>Motor DB</small><strong>Neon PG</strong></div>
-        <div class="stat"><small>Latencia</small><strong id="lat">--</strong></div>
-        <div class="stat"><small>Local</small><strong id="localCnt">0</strong></div>
-        <div class="stat"><small>API activa</small><strong id="apiLbl">infiel-api</strong></div>
-      </section>
-
-      <section id="v-rep" class="view active">
-        <form id="f">
-          <div class="grid2">
-            <div><label for="nombre">Nombre *</label><input id="nombre" placeholder="Ej. Valeria" required /></div>
-            <div><label for="edad">Edad</label><input id="edad" type="number" placeholder="22" /></div>
-          </div>
-          <label for="tel">Teléfono *</label>
-          <input id="tel" placeholder="999 888 777" required />
-          <label for="notas">Notas</label>
-          <textarea id="notas" placeholder="Detalles clave, contexto, evidencias..."></textarea>
-          <div class="actions">
-            <button class="btn" type="submit" style="flex:1">Guardar caso en DB</button>
-            <button id="clearBtn" class="btn sec" type="button">Limpiar</button>
-          </div>
-        </form>
-      </section>
-
-      <section id="v-vip" class="view">
-        <p class="sub">Sala VIP — código por defecto: <code>DAPG-VIP</code>.</p>
-        <label for="vipCode">Código VIP</label>
-        <input id="vipCode" placeholder="DAPG-VIP" />
-        <div class="actions"><button id="vipUnlock" class="btn" type="button">Desbloquear VIP</button></div>
-        <div id="vipBox" class="item" style="display:none;margin-top:12px">Acceso VIP activo. Yape: 944298530.</div>
-      </section>
-
-      <section id="v-adm" class="view">
-        <p class="sub">Consola administrativa conectada a <code>/api/casos</code>.</p>
-        <div class="actions">
-          <button id="loadCasesBtn" class="btn" type="button">Cargar casos desde Neon</button>
-          <button id="pingNowBtn" class="btn sec" type="button">Probar /health</button>
-        </div>
-        <div id="adminList" style="margin-top:12px"></div>
-      </section>
-
-      <section id="v-his" class="view">
-        <div id="hisList"></div>
-      </section>
-
-      <section id="v-cfg" class="view">
-        <label for="apiInp">URL de API</label>
-        <input id="apiInp" placeholder="https://infiel-api.onrender.com" />
-        <label for="tokInp">Token Admin (Bearer / Auth)</label>
-        <input id="tokInp" type="password" placeholder="Pega token si GET /api/casos da 401" />
-        <div class="actions">
-          <button id="saveCfg" class="btn" type="button">Guardar ajustes</button>
-          <button id="rstApi" class="btn sec" type="button">Restaurar infiel-api</button>
-        </div>
-      </section>
-
-      <div id="box" class="msg"></div>
-
-      <div class="foot">
-        <span>© Diego Pérez · Yape 944298530</span>
-        <a id="panelA" href="https://infiel-api.onrender.com/panel" target="_blank" rel="noopener">Abrir /panel →</a>
-      </div>
-    </main>
+<div class="wrap"><main class="panel">
+  <div class="top">
+    <span class="badge">INFIEL // VIP + COMMAND</span>
+    <button id="pill" class="pill" type="button"><span class="dot"></span><span id="pingTxt">Verificando...</span></button>
   </div>
+  <h1>Portal, VIP &amp; Admin</h1>
+  <div class="cmd"><input id="cmdInp" placeholder="/vip /pay /feed /yape /ping" /><button id="cmdBtn" class="btn sec" type="button">Ejecutar</button></div>
+  <nav class="tabs">
+    <button class="tab active" data-t="rep" type="button">Reportar</button>
+    <button class="tab" data-t="vip" type="button">Pagos &amp; VIP</button>
+    <button class="tab" data-t="adm" type="button">Admin</button>
+    <button class="tab" data-t="his" type="button">Historial (<span id="hCnt">0</span>)</button>
+    <button class="tab" data-t="cfg" type="button">Ajustes</button>
+  </nav>
+  <section class="stats">
+    <div class="stat"><small>DB</small><strong>Neon PG</strong></div>
+    <div class="stat"><small>Latencia</small><strong id="lat">--</strong></div>
+    <div class="stat"><small>Local</small><strong id="localCnt">0</strong></div>
+    <div class="stat"><small>API</small><strong id="apiLbl">infiel-api</strong></div>
+  </section>
+  <section id="v-rep" class="view active">
+    <form id="f">
+      <div class="grid2">
+        <div><label>Nombre *</label><input id="nombre" required /></div>
+        <div><label>Edad</label><input id="edad" type="number" /></div>
+      </div>
+      <div class="grid2">
+        <div><label>Teléfono *</label><input id="tel" required /></div>
+        <div><label>Prioridad</label><select id="prioridad"><option value="normal">Normal</option><option value="alta">Alta</option><option value="vip">VIP</option></select></div>
+      </div>
+      <label>Notas</label><textarea id="notas"></textarea>
+      <div class="actions" style="grid-template-columns:1fr auto">
+        <button class="btn" type="submit">Guardar caso en DB</button>
+        <button id="clearBtn" class="btn sec" type="button">Limpiar</button>
+      </div>
+    </form>
+  </section>
 
-  <script>
-    const DEF = "https://infiel-api.onrender.com";
-    const K_A = "infiel_a";
-    const K_H = "infiel_h";
-    const K_VIP_CODE = "infiel_vip_code";
-    const K_T = "infiel_admin_token";
-    const $ = (s) => document.querySelector(s);
-    const $$ = (s) => [...document.querySelectorAll(s)];
+  <section id="v-vip" class="view">
+    <div class="grid3">
+      <div class="plan-card active" data-plan="24h" data-pen="15"><strong>Pase 24h</strong><div>S/ 15</div></div>
+      <div class="plan-card" data-plan="Semanal" data-pen="35"><strong>VIP Semanal</strong><div>S/ 35</div></div>
+      <div class="plan-card" data-plan="Clan Pro" data-pen="75"><strong>Clan Pro</strong><div>S/ 75</div></div>
+    </div>
+    <div class="pay-grid">
+      <button class="pay-card active" type="button" data-m="yape"><strong>Yape</strong></button>
+      <button class="pay-card" type="button" data-m="plin"><strong>Plin</strong></button>
+      <button class="pay-card" type="button" data-m="bcp"><strong>BCP</strong></button>
+      <button class="pay-card" type="button" data-m="prexpe"><strong>Prexpe</strong></button>
+      <button class="pay-card" type="button" data-m="binance"><strong>Binance</strong></button>
+      <button class="pay-card" type="button" data-m="paypal"><strong>PayPal</strong></button>
+    </div>
+    <div class="wallet-box">
+      <div id="payBadge" class="badge">YAPE</div>
+      <div id="payValue" style="font-size:20px;font-weight:800">944 298 530</div>
+      <div id="payNote" style="font-size:12px;color:var(--mut)"></div>
+      <button id="copyPayBtn" class="btn sec" type="button" style="margin-top:8px">Copiar dato</button>
+    </div>
+    <div class="grid2">
+      <div><label>Referencia</label><input id="payRef" placeholder="OP-12345" /></div>
+      <div><label>Código VIP</label><input id="vipCode" placeholder="DAPG-VIP" /></div>
+    </div>
+    <div class="actions" style="grid-template-columns:1fr 1fr">
+      <button id="vipUnlock" class="btn" type="button">Desbloquear VIP</button>
+      <button id="savePayLog" class="btn sec" type="button">Guardar comprobante</button>
+    </div>
+    <div id="vipBox" class="item" style="display:none;margin-top:10px"></div>
+  </section>
 
-    function normalizeApi(raw) {
-      const clean = String(raw || "").trim().replace(/\/+$/, "");
-      if (!clean || clean.includes("infiel-app.onrender.com")) return DEF;
-      return clean;
-    }
+  <section id="v-adm" class="view">
+    <div class="grid2" style="margin-bottom:8px">
+      <input id="admSearch" placeholder="Buscar..." />
+      <select id="admSort"><option value="new">Recientes</option><option value="name">Nombre A-Z</option></select>
+    </div>
+    <div class="actions" style="grid-template-columns:repeat(3,1fr)">
+      <button id="loadCasesBtn" class="btn" type="button">Cargar Neon</button>
+      <button id="exportJsonBtn" class="btn sec" type="button">Exportar JSON</button>
+      <button id="pingNowBtn" class="btn sec" type="button">Ping</button>
+    </div>
+    <div id="adminList" style="margin-top:10px"></div>
+  </section>
 
-    const api = () => normalizeApi(localStorage.getItem(K_A));
+  <section id="v-his" class="view">
+    <button id="clearHistBtn" class="btn sec" type="button" style="margin-bottom:8px">Limpiar historial</button>
+    <div id="hisList"></div>
+  </section>
 
-    function syncApiLabel() {
-      const base = api();
-      if ($("#apiInp")) $("#apiInp").value = base;
-      if ($("#tokInp")) $("#tokInp").value = localStorage.getItem(K_T) || "";
-      if ($("#apiLbl")) $("#apiLbl").textContent = base.replace(/^https?:\/\//, "").replace(".onrender.com", "");
-    }
+  <section id="v-cfg" class="view">
+    <label>URL API</label><input id="apiInp" />
+    <label>Token Admin (Bearer)</label><input id="tokInp" type="password" />
+    <div class="grid2">
+      <div><label>Yape / Plin</label><input id="cfgYape" /></div>
+      <div><label>Binance Pay</label><input id="cfgBinance" /></div>
+    </div>
+    <div class="actions" style="grid-template-columns:1fr 1fr">
+      <button id="saveCfg" class="btn" type="button">Guardar</button>
+      <button id="rstApi" class="btn sec" type="button">Restaurar</button>
+    </div>
+  </section>
 
-    function authHeaders(extra = {}) {
-      const t = (localStorage.getItem(K_T) || "").trim();
-      const h = { ...extra };
-      if (t) h["Authorization"] = t.startsWith("Bearer ") ? t : ("Bearer " + t);
-      return h;
-    }
+  <div id="box" class="msg"></div>
+  <div class="foot"><span>© DAPGXX</span><a href="https://infiel-api.onrender.com/panel" target="_blank" rel="noopener">Abrir /panel →</a></div>
+</main></div>
+<script>
+const DEF = "https://infiel-api.onrender.com";
+const K_A = "infiel_a", K_T = "infiel_admin_token", K_H = "infiel_h", K_P = "infiel_pay_cfg", K_V = "infiel_vip_code";
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+let plan = { name: "24h", pen: 15 }, method = "yape", cases = [];
 
-    function alertBox(type, text) {
-      const b = $("#box");
-      if (!b) return;
-      b.className = "msg " + type;
-      b.textContent = text;
-    }
+const normApi = (r) => { const c = String(r||"").trim().replace(/\/+$/,""); return (!c || c.includes("infiel-app.onrender.com")) ? DEF : c; };
+const api = () => normApi(localStorage.getItem(K_A));
+const payCfg = () => { try{ return { yape:"944 298 530", binance:"DAPGXX-PAY", ...JSON.parse(localStorage.getItem(K_P)||"{}") }; }catch{ return { yape:"944 298 530", binance:"DAPGXX-PAY" }; } };
+const authH = (e={}) => { const t=(localStorage.getItem(K_T)||"").trim(), h={...e}; if(t) h.Authorization = t.startsWith("Bearer ")?t:"Bearer "+t; return h; };
+const esc = (s) => String(s||"").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+const msg = (t,txt) => { const b=$("#box"); b.className="msg "+t; b.textContent=txt; };
 
-    function getHist() {
-      try { return JSON.parse(localStorage.getItem(K_H) || "[]"); } catch { return []; }
-    }
+function renderPay(){
+  const c=payCfg(), usd=(plan.pen/3.75).toFixed(2);
+  const m={ yape:["YAPE","944 298 530",`S/ ${plan.pen}`], plin:["PLIN",c.yape,`S/ ${plan.pen}`], bcp:["BCP","Pedir CCI",`S/ ${plan.pen}`], prexpe:["PREXPE",c.yape,`S/ ${plan.pen}`], binance:["BINANCE",c.binance,`~$${usd} USDT`], paypal:["PAYPAL","Consultar link",`~$${usd} USD`] };
+  const [b,v,n]=m[method]||m.yape;
+  $("#payBadge").textContent=b; $("#payValue").textContent=v; $("#payNote").textContent=`Plan ${plan.name} · ${n}`;
+}
+function syncCfg(){
+  const c=payCfg();
+  $("#apiInp").value=api(); $("#tokInp").value=localStorage.getItem(K_T)||"";
+  $("#cfgYape").value=c.yape; $("#cfgBinance").value=c.binance;
+  $("#apiLbl").textContent=api().replace(/^https?:\/\//,"").replace(".onrender.com","");
+  renderPay();
+}
+function getHist(){ try{return JSON.parse(localStorage.getItem(K_H)||"[]");}catch{return[];} }
+function renderHist(){
+  const l=getHist(); $("#hCnt").textContent=l.length; $("#localCnt").textContent=l.length;
+  $("#hisList").innerHTML = l.length ? l.map(x=>`<div class="item"><strong>${esc(x.nombre||"Registro")}</strong> · ${esc(x.tipo||"CASO")}<br><small style="color:var(--mut)">${esc(x.telefono||"")} ${esc(x.notas||"")}</small></div>`).join("") : `<div class="item">Vacío</div>`;
+}
+function tab(t){ $$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.t===t)); $$(".view").forEach(v=>v.classList.toggle("active",v.id==="v-"+t)); }
 
-    function renderHist() {
-      const list = getHist();
-      $("#hCnt").textContent = String(list.length);
-      $("#localCnt").textContent = String(list.length);
-      $("#hisList").innerHTML = list.length
-        ? list.map((x) => `<div class="item"><strong>${x.nombre || "Sin nombre"}</strong> · ${x.telefono || ""}<br><span style="color:#9c96be">${x.notas || ""}</span></div>`).join("")
-        : `<div class="item">Sin casos locales guardados.</div>`;
-    }
+$$(".tab").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$$(".plan-card").forEach(c=>c.onclick=()=>{ $$(".plan-card").forEach(x=>x.classList.remove("active")); c.classList.add("active"); plan={name:c.dataset.plan,pen:Number(c.dataset.pen||15)}; renderPay(); });
+$$(".pay-card").forEach(c=>c.onclick=()=>{ $$(".pay-card").forEach(x=>x.classList.remove("active")); c.classList.add("active"); method=c.dataset.m; renderPay(); });
 
-    function setTab(t) {
-      $$(".tab").forEach((b) => b.classList.toggle("active", b.dataset.t === t));
-      $$(".view").forEach((v) => v.classList.remove("active"));
-      const target = $("#v-" + t);
-      if (target) target.classList.add("active");
-    }
+$("#copyPayBtn").onclick=async()=>{ const v=$("#payValue").textContent; try{await navigator.clipboard.writeText(v);}catch{} msg("ok","Copiado: "+v); };
+$("#clearHistBtn").onclick=()=>{ localStorage.removeItem(K_H); renderHist(); msg("ok","Historial limpio"); };
+$("#clearBtn").onclick=()=>$("#f").reset();
 
-    $$(".tab").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.t)));
+$("#saveCfg").onclick=()=>{
+  const b=normApi($("#apiInp").value), t=$("#tokInp").value.trim();
+  b===DEF?localStorage.removeItem(K_A):localStorage.setItem(K_A,b);
+  t?localStorage.setItem(K_T,t):localStorage.removeItem(K_T);
+  localStorage.setItem(K_P,JSON.stringify({yape:$("#cfgYape").value.trim()||"944 298 530",binance:$("#cfgBinance").value.trim()||"DAPGXX-PAY"}));
+  syncCfg(); msg("ok","Guardado"); ping();
+};
+$("#rstApi").onclick=()=>{ [K_A,K_T,K_P,K_V].forEach(k=>localStorage.removeItem(k)); syncCfg(); msg("ok","Restaurado"); ping(); };
 
-    $("#saveCfg").onclick = () => {
-      const base = normalizeApi($("#apiInp").value);
-      const tok = ($("#tokInp")?.value || "").trim();
-      if (base === DEF) localStorage.removeItem(K_A);
-      else localStorage.setItem(K_A, base);
-      if (tok) localStorage.setItem(K_T, tok);
-      else localStorage.removeItem(K_T);
-      syncApiLabel();
-      alertBox("ok", "Ajustes guardados.");
-      ping();
-    };
+$("#vipUnlock").onclick=()=>{
+  const ok=(($("#vipCode").value||"").trim().toUpperCase())===((localStorage.getItem(K_V)||"DAPG-VIP").trim().toUpperCase());
+  if(!ok) return msg("err","Código inválido (DAPG-VIP)");
+  $("#vipBox").style.display="block"; $("#vipBox").textContent=`VIP activo · ${plan.name} · ${method.toUpperCase()}`; msg("ok","VIP desbloqueado");
+};
+$("#savePayLog").onclick=()=>{
+  const l=getHist(); l.unshift({tipo:"PAGO "+method.toUpperCase(),nombre:`${plan.name} S/${plan.pen}`,telefono:"Ref: "+($("#payRef").value.trim()||"SIN-REF")});
+  localStorage.setItem(K_H,JSON.stringify(l)); renderHist(); msg("ok","Comprobante guardado");
+};
 
-    $("#rstApi").onclick = () => {
-      localStorage.removeItem(K_A);
-      localStorage.removeItem(K_VIP_CODE);
-      syncApiLabel();
-      alertBox("ok", "Restaurado a " + DEF);
-      ping();
-    };
+const runCmd=(raw)=>{ const c=(raw||"").trim().toLowerCase(); if(!c)return;
+  if(c.startsWith("/vip")||c.startsWith("/pay")) return tab("vip");
+  if(c.startsWith("/feed")||c.startsWith("/radar")) return tab("adm");
+  if(c.startsWith("/ping")) return ping();
+  if(c.startsWith("/yape")){ method="yape"; tab("vip"); return renderPay(); }
+  msg("err","Comando no reconocido");
+};
+$("#cmdBtn").onclick=()=>runCmd($("#cmdInp").value);
+$("#cmdInp").onkeydown=(e)=>{ if(e.key==="Enter"){e.preventDefault();runCmd($("#cmdInp").value);} };
 
-    $("#vipUnlock").onclick = () => {
-      const expected = (localStorage.getItem(K_VIP_CODE) || "DAPG-VIP").trim().toUpperCase();
-      const got = ($("#vipCode").value || "").trim().toUpperCase();
-      if (got === expected) {
-        $("#vipBox").style.display = "block";
-        alertBox("ok", "VIP desbloqueado.");
-      } else {
-        alertBox("err", "Código VIP incorrecto.");
-      }
-    };
+async function ping(){
+  const p=$("#pill"), tx=$("#pingTxt"), lt=$("#lat"), b=api(); syncCfg();
+  p.className="pill"; tx.textContent="Despertando...";
+  const t0=performance.now(), ctrl=new AbortController(), tm=setTimeout(()=>ctrl.abort(),25000);
+  try{
+    const r=await fetch(`${b}/health`,{signal:ctrl.signal,cache:"no-store"});
+    lt.textContent=Math.round(performance.now()-t0)+" ms";
+    p.className=r.ok?"pill ok":"pill err"; tx.textContent=r.ok?"API + DB Online":"HTTP "+r.status;
+  }catch(e){
+    lt.textContent=e?.name==="AbortError"?"timeout":"err";
+    p.className="pill err"; tx.textContent="Offline"; msg("err",e?.message||"fetch error");
+  }finally{clearTimeout(tm);}
+}
+$("#pill").onclick=ping; $("#pingNowBtn").onclick=ping;
 
-    function runCmd(raw) {
-      const c = (raw || "").trim().toLowerCase();
-      if (!c) return;
-      if (c.startsWith("/vip")) return setTab("vip");
-      if (c.startsWith("/feed") || c.startsWith("/radar")) return setTab("adm");
-      if (c.startsWith("/ping")) return ping();
-      if (c.startsWith("/yape")) return alertBox("ok", "Yape oficial: 944298530 (Diego Pérez).");
-      if (c.startsWith("/precio")) return alertBox("ok", "Consulta VIP activa en el panel.");
-      alertBox("err", "Comando no reconocido.");
-    }
+$("#f").onsubmit=async(e)=>{
+  e.preventDefault();
+  const payload={ nombre:$("#nombre").value.trim(), edad:$("#edad").value?Number($("#edad").value):null, telefono:$("#tel").value.trim(), notas:`[${$("#prioridad").value}] ${$("#notas").value.trim()}`.trim() };
+  const l=getHist(); l.unshift({tipo:"CASO",nombre:payload.nombre,telefono:payload.telefono,notas:payload.notas}); localStorage.setItem(K_H,JSON.stringify(l)); renderHist();
+  try{
+    const r=await fetch(`${api()}/api/casos`,{method:"POST",headers:authH({"Content-Type":"application/json"}),body:JSON.stringify(payload)});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) return msg("err",d.error||("HTTP "+r.status));
+    $("#f").reset(); msg("ok","Guardado en Neon."+(d.id?" ID: "+d.id:"")); ping();
+  }catch(err){ msg("err","Error POST: "+(err?.message||"red")); }
+};
 
-    $("#cmdBtn").onclick = () => runCmd($("#cmdInp").value);
-    $("#cmdInp").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); runCmd($("#cmdInp").value); }
-    });
+function renderCases(){
+  const q=($("#admSearch").value||"").trim().toLowerCase(), s=$("#admSort").value;
+  let r=[...cases];
+  if(q) r=r.filter(x=>`${x.nombre||""} ${x.telefono||""} ${x.notas||""}`.toLowerCase().includes(q));
+  if(s==="name") r.sort((a,b)=>String(a.nombre||"").localeCompare(String(b.nombre||"")));
+  $("#adminList").innerHTML = r.length ? r.map(x=>`<div class="item"><strong>#${esc(x.id??"-")} ${esc(x.nombre||"Caso")}</strong><br><small style="color:var(--mut)">${esc(x.telefono||"")} · ${esc(x.notas||"")}</small></div>`).join("") : `<div class="item">Sin resultados</div>`;
+}
+$("#admSearch").oninput=renderCases; $("#admSort").onchange=renderCases;
 
-    async function ping() {
-      const pill = $("#pill");
-      const txt = $("#pingTxt");
-      const lat = $("#lat");
-      const base = api();
-      syncApiLabel();
+$("#loadCasesBtn").onclick=async()=>{
+  $("#adminList").innerHTML=`<div class="item">Cargando...</div>`;
+  try{
+    const r=await fetch(`${api()}/api/casos`,{cache:"no-store",headers:authH()});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) return $("#adminList").innerHTML=`<div class="item">HTTP ${r.status} · ${esc(d.error||"No autorizado")}</div>`;
+    cases=Array.isArray(d)?d:(d.casos||[]); renderCases();
+  }catch(e){ $("#adminList").innerHTML=`<div class="item">${esc(e?.message||"Error")}</div>`; }
+};
+$("#exportJsonBtn").onclick=()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(cases,null,2)],{type:"application/json"})); a.download="casos-neon.json"; a.click(); };
 
-      if (pill) pill.className = "pill";
-      if (txt) txt.textContent = "Despertando...";
-
-      const t0 = performance.now();
-      const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 25000);
-
-      try {
-        const r = await fetch(`${base}/health`, { signal: ctrl.signal, cache: "no-store" });
-        const ms = Math.round(performance.now() - t0);
-        const body = await r.text().catch(() => "");
-        if (lat) lat.textContent = ms + " ms";
-        if (pill) pill.className = r.ok ? "pill ok" : "pill err";
-        if (txt) txt.textContent = r.ok ? "API + DB Online" : "HTTP " + r.status;
-        if (!r.ok) alertBox("err", `GET ${base}/health -> HTTP ${r.status} ${body.slice(0, 180)}`);
-      } catch (err) {
-        const ms = Math.round(performance.now() - t0);
-        const isTimeout = err && err.name === "AbortError";
-        if (lat) lat.textContent = isTimeout ? "timeout" : (ms + " ms");
-        if (pill) pill.className = "pill err";
-        if (txt) txt.textContent = "Offline";
-        alertBox("err", `Fallo en ${base}/health (${isTimeout ? "timeout 25s" : (err && err.message) || "fetch error"})`);
-      } finally {
-        clearTimeout(tm);
-      }
-    }
-
-    $("#pill").onclick = ping;
-    $("#pingNowBtn").onclick = ping;
-    $("#clearBtn").onclick = () => { $("#f").reset(); };
-
-    $("#f").onsubmit = async (e) => {
-      e.preventDefault();
-      const payload = {
-        nombre: $("#nombre").value.trim(),
-        edad: $("#edad").value.trim() ? Number($("#edad").value.trim()) : null,
-        telefono: $("#tel").value.trim(),
-        notas: $("#notas").value.trim()
-      };
-      if (!payload.nombre || !payload.telefono) return alertBox("err", "Completa Nombre y Teléfono.");
-
-      const list = getHist();
-      list.unshift({ ...payload, fecha: new Date().toISOString() });
-      localStorage.setItem(K_H, JSON.stringify(list));
-      renderHist();
-
-      const base = api();
-      try {
-        const r = await fetch(`${base}/api/casos`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok) return alertBox("err", d.error || (`POST /api/casos -> HTTP ${r.status}`));
-        $("#f").reset();
-        alertBox("ok", "Guardado en Neon." + (d.id ? " ID: " + d.id : ""));
-        ping();
-      } catch (err) {
-        alertBox("err", `Guardado local; error en POST ${base}/api/casos: ${(err && err.message) || "red"}`);
-      }
-    };
-
-    $("#loadCasesBtn").onclick = async () => {
-      const box = $("#adminList");
-      const base = api();
-      box.innerHTML = `<div class="item">Cargando...</div>`;
-      try {
-        const r = await fetch(`${base}/api/casos`, { cache: "no-store", headers: authHeaders() });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) {
-          box.innerHTML = `<div class="item">HTTP ${r.status} al consultar /api/casos.</div>`;
-          return;
-        }
-        const rows = Array.isArray(data) ? data : (data.casos || []);
-        box.innerHTML = rows.length
-          ? rows.map((x) => `<div class="item"><strong>${x.nombre || "Caso"}</strong> · ${x.telefono || ""}<br><span style="color:#9c96be">${x.notas || ""}</span></div>`).join("")
-          : `<div class="item">No hay casos en Neon.</div>`;
-      } catch (err) {
-        box.innerHTML = `<div class="item">Error al consultar ${base}/api/casos: ${(err && err.message) || "red"}</div>`;
-      }
-    };
-
-    syncApiLabel();
-    renderHist();
-    ping();
-  </script>
-</body>
-</html>
+syncCfg(); renderHist(); ping();
+</script>
+</body></html>
