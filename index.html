@@ -44,7 +44,7 @@
     .alert.show{display:flex}.alert.ok{background:rgba(16,185,129,.16);color:#a7f3d0}.alert.err{background:rgba(239,68,68,.16);color:#fecaca}.alert.info{background:rgba(34,211,238,.14);color:#a5f3fc}
     .copy{border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer}
     .yape-box{background:linear-gradient(135deg,rgba(116,35,132,.35),rgba(15,19,34,.92));border:1px solid rgba(251,191,36,.42);border-radius:16px;padding:14px;margin-bottom:12px}
-    .yape-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+    .yape-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
     .yape-cell{background:rgba(8,11,20,.78);border:1px solid var(--border);border-radius:12px;padding:10px}
     .toolbar{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:10px}
     .list{display:flex;flex-direction:column;gap:8px;max-height:430px;overflow:auto}
@@ -70,7 +70,7 @@
     <p class="sub">Comandos rápidos, sala VIP con respuestas a casos, pagos por Yape y consola administrativa.</p>
 
     <div class="cmd-bar">
-      <input id="cmdInp" type="text" placeholder="Comando: /vip  /feed  /radar  /yape  /lock  /sync" />
+      <input id="cmdInp" type="text" placeholder="Comando: /vip  /feed  /radar  /yape  /precio 15  /lock  /sync" />
       <button id="cmdBtn" class="ghost" type="button">Ejecutar</button>
     </div>
 
@@ -108,8 +108,12 @@
           <span class="badge">Acceso: feed, respuestas y radar</span>
         </div>
         <div class="yape-grid">
+          <div class="yape-cell"><small style="color:#94a3b8">Precio VIP</small><div><b id="vipPriceLbl">S/ 10.00</b> <button class="copy" type="button" onclick="copyPrice()">Copiar</button></div></div>
           <div class="yape-cell"><small style="color:#94a3b8">Número Yape</small><div><b id="yapeNum">944298530</b> <button class="copy" type="button" onclick="copyText('944298530')">Copiar</button></div></div>
           <div class="yape-cell"><small style="color:#94a3b8">Titular</small><div><b>Diego Alexis Pérez Gonzáles</b></div></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="copy" type="button" onclick="copyYapePack()">Copiar datos completos de Yape</button>
         </div>
         <div class="field" style="margin-top:10px;margin-bottom:0">
           <label for="vipCode">Código / Comando de activación VIP</label>
@@ -184,7 +188,10 @@
 
     <section id="p-cfg" class="panel">
       <div class="field"><label for="apiInp">URL base de la API</label><input id="apiInp" type="url" /></div>
-      <div class="field"><label for="vipPassCfg">Código VIP aceptado en este navegador (opcional)</label><input id="vipPassCfg" type="text" placeholder="Por defecto: DAPG-VIP" /></div>
+      <div class="row2">
+        <div class="field"><label for="vipPassCfg">Código VIP aceptado (opcional)</label><input id="vipPassCfg" type="text" placeholder="Por defecto: DAPG-VIP" /></div>
+        <div class="field"><label for="vipPriceCfg">Precio VIP (S/)</label><input id="vipPriceCfg" type="number" step="0.5" min="1" placeholder="10.00" /></div>
+      </div>
       <div class="actions">
         <button id="saveApi" class="btn violet" type="button">Guardar ajustes</button>
         <button id="rstApi" class="ghost" type="button">Restaurar defecto</button>
@@ -194,11 +201,15 @@
     <div class="foot"><span class="wm-tag">© Diego Pérez · Yape 944298530</span><a id="panelA" href="https://infiel-api.onrender.com/panel" target="_blank" rel="noopener">Abrir /panel →</a></div>
   </main></div>
 <script>
-const DEF="https://infiel-api.onrender.com",K_H="infiel_h",K_A="infiel_a",K_D="infiel_d",K_V="infiel_vip",K_R="infiel_replies",K_VIP_OK="infiel_vip_ok",K_VIP_CODE="infiel_vip_code";
+const DEF="https://infiel-api.onrender.com",K_H="infiel_h",K_A="infiel_a",K_D="infiel_d",K_V="infiel_vip",K_R="infiel_replies",K_VIP_OK="infiel_vip_ok",K_VIP_CODE="infiel_vip_code";const K_VIP_PRICE="infiel_vip_price";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const api=()=>((localStorage.getItem(K_A)||DEF).trim().replace(/\/+$/,""))||DEF;
 const vipExpected=()=>((localStorage.getItem(K_VIP_CODE)||"DAPG-VIP").trim().toUpperCase())||"DAPG-VIP";
-const syncA=()=>{ $("#apiInp").value=api(); $("#vipPassCfg").value=vipExpected(); $("#panelA").href=api()+"/panel"; }; syncA();
+const vipPrice=()=>{ const v=parseFloat(localStorage.getItem(K_VIP_PRICE)||"10"); return Number.isFinite(v)&&v>0?v:10; };
+const fmtPrice=()=>"S/ "+vipPrice().toFixed(2);
+const syncA=()=>{ $("#apiInp").value=api(); $("#vipPassCfg").value=vipExpected(); if($("#vipPriceCfg"))$("#vipPriceCfg").value=vipPrice().toFixed(2); if($("#vipPriceLbl"))$("#vipPriceLbl").textContent=fmtPrice(); $("#panelA").href=api()+"/panel"; }; syncA();
+window.copyPrice=()=>copyText(fmtPrice());
+window.copyYapePack=()=>copyText(`Yape: 944298530 | Titular: Diego Alexis Pérez Gonzáles | Pase VIP: ${fmtPrice()}`);
 const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const getH=()=>{ try{return JSON.parse(localStorage.getItem(K_H)||"[]")}catch{return[]} };
 const getV=()=>{ try{return JSON.parse(localStorage.getItem(K_V)||"[]")}catch{return[]} };
@@ -244,7 +255,8 @@ function runCmd(raw){
   if(cmd==="/vip"||cmd==="vip"){ openTab("vip"); if(arg) unlockVip(arg); else vipMsg("info","Escribe tu código VIP tras /vip, ej: /vip DAPG-VIP"); }
   else if(cmd==="/feed"){ openTab("vip"); if(!isVip) unlockVip(vipExpected()); else renderVip(); }
   else if(cmd==="/radar"){ openTab("adm"); $("#flt").value="vip"; renderAdm(); }
-  else if(cmd==="/yape"){ openTab("vip"); copyText("944298530"); }
+  else if(cmd==="/yape"){ openTab("vip"); copyYapePack(); }
+  else if(cmd==="/precio"||cmd==="precio"){ const n=parseFloat(arg); if(Number.isFinite(n)&&n>0){ localStorage.setItem(K_VIP_PRICE,String(n)); syncA(); openTab("vip"); vipMsg("ok","Precio VIP actualizado a "+fmtPrice()); } else { openTab("vip"); vipMsg("info","Precio VIP actual: "+fmtPrice()+". Usa /precio 15 para cambiarlo."); } }
   else if(cmd==="/sync"){ openTab("adm"); $("#loadAdm").click(); }
   else if(cmd==="/lock"){ isVip=false; admSessionKey=""; localStorage.removeItem(K_VIP_OK); syncVipUi(); openTab("rep"); }
   else alertBox("info","Comandos: /vip [codigo], /feed, /radar, /yape, /sync, /lock");
@@ -391,11 +403,11 @@ const saveD=()=>localStorage.setItem(K_D,JSON.stringify({n:$("#nombre").value,e:
 $("#clr").onclick=()=>{ $("#f").reset(); localStorage.removeItem(K_D); $("#al").className="alert"; };
 
 $("#saveApi").onclick=()=>{
-  const v=$("#apiInp").value.trim().replace(/\/+$/,""), vc=($("#vipPassCfg").value||"DAPG-VIP").trim().toUpperCase();
+  const v=$("#apiInp").value.trim().replace(/\/+$/,""), vc=($("#vipPassCfg").value||"DAPG-VIP").trim().toUpperCase(), vp=parseFloat($("#vipPriceCfg")?.value||"10");
   if(!/^https?:\/\//.test(v))return alertBox("err","URL inválida.");
-  localStorage.setItem(K_A,v); localStorage.setItem(K_VIP_CODE,vc||"DAPG-VIP"); syncA(); ping(); alertBox("ok","Ajustes guardados.");
+  localStorage.setItem(K_A,v); localStorage.setItem(K_VIP_CODE,vc||"DAPG-VIP"); if(Number.isFinite(vp)&&vp>0)localStorage.setItem(K_VIP_PRICE,String(vp)); syncA(); ping(); alertBox("ok","Ajustes guardados.");
 };
-$("#rstApi").onclick=()=>{ localStorage.removeItem(K_A); localStorage.removeItem(K_VIP_CODE); syncA(); ping(); };
+$("#rstApi").onclick=()=>{ localStorage.removeItem(K_A); localStorage.removeItem(K_VIP_CODE); localStorage.removeItem(K_VIP_PRICE); syncA(); ping(); };
 
 async function ping(){
   const p=$("#pill"); p.className="pill"; $("#pingTxt").textContent="Despertando..."; const t0=performance.now();
