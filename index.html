@@ -1417,4 +1417,113 @@ syncCfg(); renderHist(); ping();
   setTimeout(placeQuickFormUnderQr, 700);
 })();
 </script>
+<script id="inf-p1">
+window.INF_CFG={key:"infiel60660983.",lines:[
+"Descubre ahora si tu pareja te es infiel: llena sus datos y pulsa enviar.",
+"Los paneles VIP seguirán mejorando con el tiempo.",
+"En un futuro podrás recibir plata o comisiones como nosotros.",
+"Si quieres mejoras, escríbenos.",
+"Soltando tu código, espere un momento..."
+]};
+</script>
+<script id="inf-p2">
+(function(){
+  const K="inf_yape_v3";
+  window.infStart60=function(d,n,desc){
+    const req={d,n,desc,status:"pending",code:"VIP-"+d+"-"+Math.floor(1000+Math.random()*9000)};
+    localStorage.setItem(K,JSON.stringify(req));
+    let m=document.getElementById("infM");
+    if(!m){
+      m=document.createElement("div"); m.id="infM";
+      m.style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#000c;padding:16px";
+      m.innerHTML='<div style="background:#191133;color:#fff;padding:18px;border-radius:16px;width:min(390px,100%)"><div style="display:flex;justify-content:space-between"><b>Estatus: Online</b><b id="infSec">60s</b></div><div id="infLine" style="margin:12px 0;padding:10px;border-radius:10px;background:#0c081a"></div><div id="infCode" style="font-family:monospace;color:#4ade80;font-weight:800;margin-bottom:10px"></div><button id="infMClose" style="width:100%;padding:9px;border:0;border-radius:10px;background:#7c3aed;color:#fff">Cerrar</button></div>';
+      document.body.appendChild(m);
+      m.querySelector("#infMClose").onclick=()=>m.style.display="none";
+    }
+    m.style.display="flex";
+    let i=0,sec=60;
+    const L=window.INF_CFG.lines;
+    const rt=setInterval(()=>{
+      const r=JSON.parse(localStorage.getItem(K)||"{}");
+      if(r.status==="ok") return clearInterval(rt);
+      document.getElementById("infLine").textContent=L[i++%L.length];
+    },3000);
+    const ct=setInterval(()=>{
+      const r=JSON.parse(localStorage.getItem(K)||"{}");
+      if(r.status==="ok"){
+        clearInterval(ct); clearInterval(rt);
+        document.getElementById("infSec").textContent="LISTO";
+        document.getElementById("infLine").textContent="Felicidades, aquí está tu código VIP";
+        document.getElementById("infCode").textContent="Código VIP registrado: "+r.code;
+        return;
+      }
+      sec=Math.max(0,sec-1);
+      document.getElementById("infSec").textContent=sec+"s";
+      if(sec<=0) clearInterval(ct);
+    },1000);
+  };
+  document.addEventListener("click",e=>{
+    if(e.target&&e.target.id==="vipSendQuick"){
+      const d=(document.getElementById("vipDigits3")?.value||"").replace(/\D/g,"").slice(0,3);
+      const n=(document.getElementById("vipNameQuick")?.value||"").trim();
+      if(d.length<3||!n) return alert("Pon 3 dígitos y tu nombre");
+      window.infStart60(d,n,(document.getElementById("vipDescQuick")?.value||"").trim());
+    }
+  },true);
+})();
+</script>
+<script id="inf-p3">
+(function(){
+  const b=document.createElement("button");
+  b.textContent="Panel dueño VIP";
+  b.style="margin:10px auto;display:block;padding:9px 14px;border-radius:10px;border:0;background:#7c3aed;color:#fff;font-weight:700";
+  b.onclick=()=>{
+    if(prompt("Clave:")!==window.INF_CFG.key) return alert("Clave incorrecta");
+    const r=JSON.parse(localStorage.getItem("inf_yape_v3")||"null");
+    const c=JSON.parse(localStorage.getItem("inf_cases_v3")||"[]");
+    let box=document.getElementById("infOwn")||Object.assign(document.createElement("div"),{id:"infOwn"});
+    box.style="margin:12px;padding:14px;border-radius:14px;background:#140e29;color:#fff;border:1px solid #8b5cf6";
+    box.innerHTML=(r&&r.status==="pending"?`<b>Comprueba este Yape en un plazo de 1 minuto</b> (${r.d} - ${r.n}) <button id="infAp">Aceptar pago y soltar código</button><hr>`:"Sin Yape pendiente<hr>")+
+      c.map((x,i)=>`<div>${x.name} (${x.age}) <button data-f="${i}">100% fiel</button> — <span>${x.ans||"En espera"}</span></div>`).join("");
+    document.body.appendChild(box);
+    box.querySelector("#infAp")?.addEventListener("click",()=>{r.status="ok";localStorage.setItem("inf_yape_v3",JSON.stringify(r));b.onclick();});
+    box.querySelectorAll("[data-f]").forEach(btn=>btn.onclick=()=>{c[btn.dataset.f].ans="¡Felicidades! Tu pareja es 100% fiel.";localStorage.setItem("inf_cases_v3",JSON.stringify(c));b.onclick();});
+  };
+  setTimeout(()=>document.body.appendChild(b),500);
+})();
+</script>
+<script id="inf-p4">
+(function(){
+  const box=document.createElement("div");
+  box.style="margin:12px;padding:14px;border-radius:14px;background:#120d24;color:#fff;border:1px solid #a78bfa";
+  const draw=()=>{
+    const u=JSON.parse(localStorage.getItem("inf_sess_v3")||"null");
+    const c=JSON.parse(localStorage.getItem("inf_cases_v3")||"[]");
+    box.innerHTML=`<b>Descubre ahora si tu pareja te es infiel: llena sus datos y pulsa enviar</b>
+      <input id="pN" placeholder="Nombre" style="width:100%;margin:4px 0;padding:7px">
+      <input id="pA" placeholder="Edad" style="width:100%;margin:4px 0;padding:7px">
+      <button id="pSend" style="width:100%;padding:8px;background:#16a34a;color:#fff;border:0;border-radius:8px">Enviar</button>
+      ${!u?`<div style="margin-top:8px"><input id="rU" placeholder="Usuario"><input id="rP" type="password" placeholder="Clave"><button id="rB">Cuenta registrada / Crear</button><button id="lB">Iniciar sesión</button></div>`
+          :`<div style="margin-top:8px"><b>Estatus: Online (${u})</b> · Solicitudes: ${c.map(x=>x.name+"("+x.age+")").join(", ")||"ninguna"}</div>`}
+      <div style="margin-top:8px;color:#86efac">${(c[0]&&c[0].ans)||"Acá aparecerá la respuesta de nuestra IA para corroborar la infidelidad de su pareja."}</div>`;
+    box.querySelector("#pSend").onclick=()=>{
+      const arr=JSON.parse(localStorage.getItem("inf_cases_v3")||"[]");
+      arr.unshift({name:document.getElementById("pN").value||"Pareja",age:document.getElementById("pA").value||"?",ans:"En espera de solicitudes"});
+      localStorage.setItem("inf_cases_v3",JSON.stringify(arr));
+      alert("Enviado. Regístrate e inicia sesión para ver la respuesta."); draw();
+    };
+    box.querySelector("#rB")?.addEventListener("click",()=>{
+      localStorage.setItem("inf_acc_v3",JSON.stringify({u:document.getElementById("rU").value,p:document.getElementById("rP").value}));
+      alert("Cuenta registrada, pasa a iniciar sesión.");
+    });
+    box.querySelector("#lB")?.addEventListener("click",()=>{
+      const a=JSON.parse(localStorage.getItem("inf_acc_v3")||"{}");
+      const u=document.getElementById("rU").value, pw=document.getElementById("rP").value;
+      if(u===a.u&&pw===a.p){localStorage.setItem("inf_sess_v3",JSON.stringify(a.u));draw();}else alert("Datos incorrectos");
+    });
+  };
+  draw();
+  setTimeout(()=>document.body.appendChild(box),600);
+})();
+</script>
 </body></html>
