@@ -2977,4 +2977,63 @@ syncCfg(); renderHist(); ping();
   setTimeout(applyCopy, 800);
 })();
 </script>
+<style id="infiel-fix-center-restore-css">
+  .inf-below-hidden,
+  .inf-tech-hide,
+  .inf-tech-hide * {
+    display: revert !important;
+    visibility: visible !important;
+  }
+  html, body {
+    min-height: 100dvh !important;
+    margin: 0 !important;
+  }
+  body.inf-centered-mode {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 24px 12px 48px !important;
+    box-sizing: border-box !important;
+  }
+  #infCleanLanding {
+    order: -1 !important;
+    margin: min(14vh, 96px) auto 28px !important;
+    width: min(520px, 100%) !important;
+    position: relative !important;
+    top: auto !important;
+    transform: none !important;
+  }
+  #infOwnerFooterWrap {
+    order: 999 !important;
+    margin-top: 32px !important;
+  }
+</style>
+<script id="infiel-fix-center-restore-js">
+(function(){
+  const restoreLayout = () => {
+    document.body.classList.add("inf-centered-mode");
+
+    document.querySelectorAll(".inf-below-hidden, .inf-tech-hide").forEach(el => {
+      el.classList.remove("inf-below-hidden", "inf-tech-hide");
+      if (el.style && el.style.display === "none") el.style.display = "";
+    });
+
+    const landing = document.getElementById("infCleanLanding");
+    if (landing && landing.parentElement !== document.body) {
+      document.body.prepend(landing);
+    }
+
+    const footer = document.getElementById("infOwnerFooterWrap");
+    if (footer && footer.parentElement === document.body) {
+      document.body.appendChild(footer);
+    }
+  };
+
+  new MutationObserver(restoreLayout).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(restoreLayout, 100);
+  setTimeout(restoreLayout, 500);
+  setTimeout(restoreLayout, 1200);
+})();
+</script>
 </body></html>
