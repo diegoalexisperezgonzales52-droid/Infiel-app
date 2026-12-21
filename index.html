@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>nodejesqueteseaninfiel.com</title>
+  <style>
+    :root { --bg:#0b0d14; --card:#131722; --accent:#ff3b5c; --text:#f3f5f8; --muted:#8b93a7; --border:#232a3b; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .box { width:100%; max-width:420px; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:24px; }
+    h1 { font-size:1.2rem; text-align:center; margin-bottom:18px; }
+    h1 span { color:var(--accent); }
+    .step { display:none; animation:fade .35s ease; }
+    .step.active { display:block; }
+    @keyframes fade { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+    label { display:block; font-size:.82rem; color:var(--muted); margin:12px 0 5px; }
+    input { width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--border); background:#0d1018; color:var(--text); }
+    button { width:100%; margin-top:16px; padding:12px; border:0; border-radius:10px; background:var(--accent); color:#fff; font-weight:700; cursor:pointer; }
+    .radar { width:64px; height:64px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:50%; margin:12px auto; animation:spin 1s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .card { margin-top:14px; padding:12px; border-radius:10px; background:#0d1018; border:1px solid var(--border); font-size:.88rem; line-height:1.45; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>no<span>dejes</span>queteseaninfiel.com</h1>
+
+    <div id="s1" class="step active">
+      <label>Número de tu pareja</label>
+      <input id="phone" placeholder="+51 987 654 321" />
+      <label>Nombre</label>
+      <input id="name" placeholder="Michel" />
+      <label>Edad</label>
+      <input id="age" type="number" placeholder="18" />
+      <button onclick="enviar()">Enviar</button>
+    </div>
+
+    <div id="s2" class="step">
+      <div class="radar"></div>
+      <div class="card">Esto puede demorar un poco. Para no perderte nada, regístrate en <strong>nodejesqueteseaninfiel.com</strong>.</div>
+      <button onclick="ir('s3')">Registrarme</button>
+    </div>
+
+    <div id="s3" class="step">
+      <label>Tu correo o usuario</label>
+      <input id="contact" placeholder="tu@correo.com o @usuario" />
+      <button onclick="finalizar()">Confirmar registro</button>
+    </div>
+
+    <div id="s4" class="step">
+      <div class="card" id="resumen"></div>
+      <button onclick="location.reload()">Nueva consulta</button>
+    </div>
+  </div>
+
+  <script>
+    let caso = {};
+    const ir = id => {
+      document.querySelectorAll('.step').forEach(e => e.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    };
+    function enviar() {
+      caso = {
+        id: 'CASO-' + Math.floor(1000 + Math.random() * 9000),
+        phone: phone.value.trim(),
+        name: name.value.trim(),
+        age: age.value.trim()
+      };
+      if (!caso.phone || !caso.name || !caso.age) return alert('Completa todos los campos');
+      ir('s2');
+    }
+    function finalizar() {
+      caso.contact = contact.value.trim() || 'No especificado';
+      localStorage.setItem('ultimo_caso', JSON.stringify(caso));
+      resumen.innerHTML = `<b>${caso.id}</b><br>Nombre: ${caso.name}<br>Edad: ${caso.age}<br>Número: ${caso.phone}<br>Aviso: ${caso.contact}<br>Estado: Pendiente de revisión`;
+      ir('s4');
+    }
+  </script>
+</body>
+</html>
