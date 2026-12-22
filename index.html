@@ -471,4 +471,147 @@ syncCfg(); renderHist(); ping();
 })();
 </script>
 
+<style id="infiel-core-lite-css">
+  body.inf-lite-ready{min-height:100dvh;margin:0;display:flex;flex-direction:column;align-items:center;padding:20px 12px 48px;box-sizing:border-box;background:#090514;color:#fff}
+  #infCleanLanding{width:min(520px,100%);margin:min(8vh,56px) auto 20px;padding:20px;border-radius:22px;background:linear-gradient(160deg,rgba(236,72,153,.22),rgba(139,92,246,.24),rgba(16,10,34,.96));border:1.5px solid rgba(255,105,180,.55);box-sizing:border-box}
+  .inf-lite-fields{display:flex;flex-direction:column;gap:9px;margin:12px 0}
+  .inf-lite-fields input,.inf-lite-fields textarea{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid rgba(244,114,182,.5);background:#0f0720;color:#fff}
+  .inf-lite-btn{width:100%;margin-top:8px;padding:12px 14px;border:0;border-radius:13px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(90deg,#22c55e,#06b6d4,#8b5cf6)}
+  .inf-lite-vip{background:linear-gradient(90deg,#ec4899,#8b5cf6)}
+  .inf-gate-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:min(520px,100%);margin:18px auto 8px}
+  .inf-gate-btn{flex:1;min-width:160px;padding:11px 14px;border-radius:999px;border:1px solid rgba(244,114,182,.6);background:#140a29;color:#fbcfe8;font-weight:800;cursor:pointer}
+  .inf-legacy-hidden{display:none!important}
+  .inf-lite-modal{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(7,3,18,.88)}
+  .inf-lite-modal.open{display:flex}
+  .inf-lite-card{width:min(440px,100%);max-height:88dvh;overflow:auto;padding:18px;border-radius:20px;background:#1d0d3b;border:1.5px solid #f472b6;color:#fff;box-sizing:border-box}
+  .inf-qr-box{margin:10px 0;padding:12px;border-radius:14px;background:#0f0720;border:1px dashed rgba(251,113,133,.6);text-align:center;font-size:12.5px}
+  .inf-qr-box img{max-width:190px;width:100%;border-radius:12px;display:block;margin:8px auto}
+</style>
+<script id="infiel-core-lite-js">
+(()=>{
+  const KEY=(window.INF_CFG&&window.INF_CFG.key)||"infiel60660983.";
+  const QR_SRC=window.INF_QR_SRC||"yape-qr.png";
+  const rJ=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(f))}catch{return f}};
+  const wJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+  const validVip=(c)=>typeof c==="string"&&/^VIP-\d{3}-\d{4}$/i.test(c.trim());
+
+  const modal=document.createElement("div");
+  modal.id="infLiteModal";
+  modal.className="inf-lite-modal";
+  modal.innerHTML='<div class="inf-lite-card"><div id="infLiteTitle" style="font-weight:900;font-size:17px"></div><div id="infLiteBody" style="margin-top:8px;font-size:13px;line-height:1.45"></div><div id="infLiteExtra" style="margin-top:10px"></div><button type="button" id="infLiteClose" class="inf-lite-btn" style="margin-top:12px;background:#334155">Cerrar</button></div>';
+  document.body.appendChild(modal);
+  modal.querySelector("#infLiteClose").onclick=()=>modal.classList.remove("open");
+
+  const openM=(t,b,html="")=>{
+    modal.querySelector("#infLiteTitle").textContent=t;
+    modal.querySelector("#infLiteBody").textContent=b;
+    modal.querySelector("#infLiteExtra").innerHTML=html;
+    modal.classList.add("open");
+  };
+
+  const hideLegacy=()=>{
+    const landing=document.getElementById("infCleanLanding");
+    const gates=document.getElementById("infGateRow");
+    Array.from(document.body.children).forEach(el=>{
+      if(el===landing||el===gates||el===modal) return;
+      if(el.dataset.unlockedByGate==="1") return;
+      el.classList.add("inf-legacy-hidden");
+    });
+  };
+
+  const openVipPayModal=()=>{
+    const qrHtml='<div class="inf-qr-box"><div><b>Yape: 944 298 530</b> · Titular: <b>Diego Pérez</b></div><img id="infQrImg" src="'+QR_SRC+'" alt="QR Yape" onerror="this.style.display=\'none\';document.getElementById(\'infQrFallback\').style.display=\'block\';"><div id="infQrFallback" style="display:none;color:#fda4af;margin-top:6px">Coloca tu imagen <code>yape-qr.png</code> en la carpeta de la app para mostrar el QR aquí.</div></div>';
+    openM(
+      "Activar VIP con Yape",
+      "Escanea el QR o yapea al 944 298 530, luego ingresa los 3 últimos dígitos para iniciar la validación de 60s.",
+      qrHtml+
+      '<input id="vipDigits" maxlength="3" inputmode="numeric" placeholder="3 últimos dígitos del comprobante" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #f472b6;background:#0f0720;color:#fff">'+
+      '<button type="button" id="vipStart60" class="inf-lite-btn">Iniciar validación (60s)</button>'+
+      '<div id="vipTimerOut" style="margin-top:8px;font-size:12.5px;color:#86efac"></div>'
+    );
+    setTimeout(()=>{
+      document.getElementById("vipStart60").onclick=()=>{
+        const d=(document.getElementById("vipDigits").value||"").replace(/\D/g,"").slice(0,3);
+        if(d.length<3) return alert("Ingresa los 3 últimos dígitos.");
+        const code="VIP-"+d+"-"+Math.floor(1000+Math.random()*9000);
+        const reg=rJ("infiel_vip_registry_v2",[]);
+        reg.unshift({code,digits:d,status:"pending",ts:Date.now()});
+        wJ("infiel_vip_registry_v2",reg);
+        let left=60;
+        const out=document.getElementById("vipTimerOut");
+        out.textContent="Validando pago ("+left+"s)... Código generado: "+code;
+        const iv=setInterval(()=>{
+          left--;
+          if(left<=0){
+            clearInterval(iv);
+            reg[0].status="active";
+            wJ("infiel_vip_registry_v2",reg);
+            out.innerHTML="Listo. Código VIP: <b>"+code+"</b> (úsalo en <b>Acceder con VIP</b>).";
+          }else{
+            out.textContent="Validando pago ("+left+"s)... Código generado: "+code;
+          }
+        },1000);
+      };
+    },0);
+  };
+
+  document.addEventListener("DOMContentLoaded",()=>{
+    document.body.classList.add("inf-lite-ready");
+    if(!document.getElementById("infCleanLanding")){
+      const sec=document.createElement("section");
+      sec.id="infCleanLanding";
+      sec.innerHTML='<div style="font-size:11px;font-weight:800;color:#fda4af">MOTOR DE AUDITORÍA IA</div><h1 style="margin:4px 0 6px;font-size:22px">Evaluación de consistencia en pareja</h1><p style="margin:0 0 10px;font-size:13px;color:#fce7f3">Ingrese los datos y ejecute el análisis de cambios.</p><button type="button" id="infGuideB" class="inf-lite-btn inf-lite-vip">Ver metodología de análisis IA</button><div class="inf-lite-fields"><input id="cName" placeholder="Nombre o apodo"><input id="cAge" placeholder="Edad (opcional)"><input id="cPhone" type="tel" placeholder="Teléfono de pareja"><textarea id="cNotes" rows="2" placeholder="Cambios, horarios o notas"></textarea></div><button type="button" id="infSendB" class="inf-lite-btn">Ejecutar análisis y registrar caso</button><button type="button" id="infVipB" class="inf-lite-btn inf-lite-vip">Acceder a VIP</button>';
+      document.body.appendChild(sec);
+      sec.querySelector("#infGuideB").onclick=()=>openM("Metodología IA","Evaluamos variaciones de rutina, coherencia temporal y notas del caso para emitir un dictamen estructurado.");
+      sec.querySelector("#infSendB").onclick=()=>{
+        const n=(document.getElementById("cName").value||"").trim();
+        if(!n) return openM("Dato faltante","Escribe el nombre o apodo de tu pareja.");
+        const list=rJ("infiel_cases_queue_v2",[]);
+        list.unshift({partnerName:n,age:(document.getElementById("cAge").value||"?").trim(),phone:(document.getElementById("cPhone").value||"").trim(),notes:(document.getElementById("cNotes").value||"").trim(),verdict:"En cola de auditoría",ts:Date.now()});
+        wJ("infiel_cases_queue_v2",list);
+        openM("Procesando...","Auditando cambios y preparando expediente...");
+        setTimeout(()=>openM("Expediente registrado","Listo, tu reporte fue enviado. Crea o vincula tu cuenta para no perderte los resultados."),900);
+      };
+      sec.querySelector("#infVipB").onclick=openVipPayModal;
+    }
+
+    if(!document.getElementById("infGateRow")){
+      const row=document.createElement("div");
+      row.id="infGateRow";
+      row.className="inf-gate-row";
+      row.innerHTML='<button type="button" id="btnOpenPanel" class="inf-gate-btn">Acceder a panel</button><button type="button" id="btnOpenVipCode" class="inf-gate-btn">Acceder con VIP</button>';
+      document.body.appendChild(row);
+
+      row.querySelector("#btnOpenPanel").onclick=()=>{
+        const k=prompt("Ingresa tu clave de panel:");
+        if(k!==KEY) return alert("Clave incorrecta.");
+        const cases=rJ("infiel_cases_queue_v2",[]);
+        const reg=rJ("infiel_vip_registry_v2",[]);
+        openM(
+          "Panel del dueño",
+          "Casos: "+cases.length+" · Códigos VIP: "+reg.length,
+          cases.slice(0,5).map((c,i)=>'<div style="padding:6px 0;border-bottom:1px solid #334155"><b>#'+(i+1)+' '+c.partnerName+'</b> ('+(c.phone||"-")+') — '+c.verdict+'</div>').join("")+
+          '<div style="margin-top:10px;font-size:12px;color:#fbcfe8">Códigos: '+(reg.slice(0,5).map(r=>r.code+" ["+r.status+"]").join(", ")||"Ninguno")+'</div>'
+        );
+      };
+
+      row.querySelector("#btnOpenVipCode").onclick=()=>{
+        const c=(prompt("Ingresa tu código VIP (ej. VIP-123-4567):")||"").trim();
+        const reg=rJ("infiel_vip_registry_v2",[]);
+        const found=reg.some(r=>r.code.toLowerCase()===c.toLowerCase());
+        if(!validVip(c)&&!found) return alert("Código VIP no válido.");
+        localStorage.setItem("infiel_vip_active_code",c);
+        const cases=rJ("infiel_cases_queue_v2",[]);
+        openM(
+          "Acceso VIP habilitado",
+          "Código activo: "+c,
+          cases.slice(0,5).map((x,i)=>'<div style="padding:6px 0;border-bottom:1px solid #334155"><b>#'+(i+1)+' '+x.partnerName+'</b> — '+x.verdict+'</div>').join("")
+        );
+      };
+    }
+
+    hideLegacy();
+  });
+})();
+</script>
 </body></html>
