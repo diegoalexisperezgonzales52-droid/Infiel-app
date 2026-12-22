@@ -740,4 +740,109 @@ syncCfg(); renderHist(); ping();
 })();
 </script>
 
+<!-- MODAL_UNIFICADO_V3 -->
+<div id="uiModalV3" style="display:none;position:fixed;inset:0;background:rgba(5,4,10,.82);backdrop-filter:blur(6px);z-index:2147483647;align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:360px;background:#151224;border:1px solid #4a3f7a;border-radius:16px;padding:18px;color:#f5f3ff;font-family:system-ui,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.65)">
+    <div id="uiModalTitle" style="font-size:16px;font-weight:700;margin-bottom:6px">Acceso al Panel</div>
+    <div id="uiModalSub" style="font-size:12px;color:#b5aed4;margin-bottom:12px">Ingresa tu clave de dueño para continuar.</div>
+    <input id="uiModalInput" type="password" autocomplete="off" placeholder="Clave..." style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid #594b94;background:#0b0914;color:#fff;font-size:15px;margin-bottom:12px" />
+    <div id="uiModalErr" style="display:none;color:#ff7b9c;font-size:12px;margin-bottom:10px">Clave incorrecta.</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button id="uiModalCancel" type="button" style="padding:9px 14px;border-radius:10px;border:1px solid #3c355c;background:#221d38;color:#e6e2f7;cursor:pointer">Cancelar</button>
+      <button id="uiModalOk" type="button" style="padding:9px 16px;border-radius:10px;border:none;background:linear-gradient(135deg,#7c5cff,#b44cff);color:#fff;font-weight:700;cursor:pointer">Entrar</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  if(window.__uiModalV3) return;
+  window.__uiModalV3 = true;
+  const OWNER_KEY = "infiel60660983.";
+
+  function abrirModal(titulo, sub, cb){
+    const m = document.getElementById("uiModalV3");
+    const inp = document.getElementById("uiModalInput");
+    const err = document.getElementById("uiModalErr");
+    const ok = document.getElementById("uiModalOk");
+    const ca = document.getElementById("uiModalCancel");
+    document.getElementById("uiModalTitle").textContent = titulo || "Acceso";
+    document.getElementById("uiModalSub").textContent = sub || "Ingresa tu clave.";
+    inp.value = "";
+    err.style.display = "none";
+    m.style.display = "flex";
+    setTimeout(()=>inp.focus(), 30);
+
+    function cerrar(val){
+      m.style.display = "none";
+      ok.onclick = null; ca.onclick = null; inp.onkeydown = null;
+      if(cb) cb(val);
+    }
+    ca.onclick = () => cerrar(null);
+    ok.onclick = () => {
+      const v = inp.value.trim();
+      if(v === OWNER_KEY){ cerrar(v); }
+      else { err.style.display = "block"; inp.focus(); }
+    };
+    inp.onkeydown = (e) => {
+      if(e.key === "Enter") ok.click();
+      if(e.key === "Escape") ca.click();
+    };
+  }
+
+  // Reemplaza prompt() cuando pide clave de panel o VIP
+  const nativePrompt = window.prompt.bind(window);
+  window.prompt = function(msg, def){
+    const t = String(msg || "");
+    if(/clave|panel|vip|dueñ|admin/i.test(t)){
+      // Si algún código síncrono espera string, devolvemos null y abrimos modal visual
+      setTimeout(()=>abrirModal("Clave requerida", t, (val)=>{
+        if(val) window.dispatchEvent(new CustomEvent("infiel:clave-ok",{detail:{clave:val,motivo:t}}));
+      }), 10);
+      return null;
+    }
+    return nativePrompt(msg, def);
+  };
+
+  window.pedirClavePanel = function(cb){
+    abrirModal("Clave de panel", "Dueño: infiel60660983.", (val)=>{
+      if(val && typeof cb === "function") cb(val);
+    });
+  };
+
+  function forzarPanelVisible(){
+    const candidatos = Array.from(document.querySelectorAll("section,div,aside,main")).filter(el=>{
+      if(el.id === "uiModalV3" || el.id === "ownerModal") return false;
+      const idc = ((el.id||"")+" "+(el.className||"")).toLowerCase();
+      return /panel|admin|owner|dashboard|vip-modal|modal-vip/.test(idc) && el.querySelectorAll("button,input,select,table,a").length >= 1;
+    });
+    candidatos.forEach(el=>{
+      el.classList.remove("hidden","d-none","oculto","is-hidden","hide");
+      el.removeAttribute("hidden");
+      el.style.display = "block";
+      el.style.visibility = "visible";
+      el.style.opacity = "1";
+      el.style.zIndex = "9990";
+    });
+  }
+
+  window.addEventListener("infiel:clave-ok", ()=>{
+    setTimeout(forzarPanelVisible, 80);
+    setTimeout(forzarPanelVisible, 300);
+  });
+
+  document.addEventListener("click", (e)=>{
+    const btn = e.target.closest("button,a,[role=button]");
+    if(!btn || btn.closest("#uiModalV3")) return;
+    const txt = (btn.textContent || "").trim().toLowerCase();
+    if(txt.includes("acceder a panel") || txt === "admin"){
+      setTimeout(()=>{
+        if(document.getElementById("uiModalV3").style.display !== "flex"){
+          forzarPanelVisible();
+        }
+      }, 150);
+    }
+  }, false);
+})();
+</script>
+
 </body></html>
