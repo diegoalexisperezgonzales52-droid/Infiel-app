@@ -583,7 +583,6 @@ syncCfg(); renderHist(); ping();
       document.body.appendChild(row);
 
       row.querySelector("#btnOpenPanel").onclick=()=>{
-        const k=prompt("Ingresa tu clave de panel:");
         if(k!==KEY) return alert("Clave incorrecta.");
         const cases=rJ("infiel_cases_queue_v2",[]);
         const reg=rJ("infiel_vip_registry_v2",[]);
