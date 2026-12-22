@@ -682,4 +682,62 @@ syncCfg(); renderHist(); ping();
 })();
 </script>
 
+
+<!-- PARCHE_PANEL_V2: no borra codigo previo, desbloquea apertura -->
+<script>
+(function(){
+  if(window.__infielPanelV2) return;
+  window.__infielPanelV2 = true;
+  const KEY = "infiel60660983.";
+  window.INFIEL_RUTAS = Object.assign({}, window.INFIEL_RUTAS || {}, {
+    panel: "#panel",
+    panelAlt: "[data-panel], #adminPanel, #panelAdmin, .panel-admin",
+    vip: "#vip",
+    qr: "./yape-qr.png"
+  });
+  function mostrarPanelReal(){
+    const sels = [
+      "#panel","#adminPanel","#panelAdmin","#ownerPanel","#panel-owner",
+      "[data-panel]","[data-view='panel']",".panel-admin",".owner-panel",".panel"
+    ];
+    let tocados = 0;
+    sels.forEach(sel=>{
+      document.querySelectorAll(sel).forEach(el=>{
+        if(el.id === "ownerModal") return;
+        el.classList.remove("hidden","d-none","oculto","is-hidden");
+        el.removeAttribute("hidden");
+        if(getComputedStyle(el).display === "none") el.style.display = "block";
+        if(getComputedStyle(el).visibility === "hidden") el.style.visibility = "visible";
+        if(parseFloat(getComputedStyle(el).opacity || "1") === 0) el.style.opacity = "1";
+        el.setAttribute("data-panel-abierto","1");
+        tocados++;
+      });
+    });
+    return tocados;
+  }
+  const origPedir = window.pedirClavePanel;
+  window.pedirClavePanel = function(cb){
+    const wrapCb = function(val){
+      if(typeof cb === "function") cb(val);
+      setTimeout(mostrarPanelReal, 60);
+    };
+    if(typeof origPedir === "function"){
+      origPedir(wrapCb);
+    } else {
+      const v = prompt("Clave de panel:");
+      if(v === KEY) wrapCb(v);
+    }
+  };
+  document.addEventListener("click", function(e){
+    const btn = e.target.closest("button,a,[role=button]");
+    if(!btn || btn.closest("#ownerModal")) return;
+    const txt = (btn.textContent || "").trim();
+    if(/acceder a panel/i.test(txt)){
+      setTimeout(mostrarPanelReal, 120);
+      setTimeout(mostrarPanelReal, 400);
+    }
+  }, false);
+})();
+</script>
+
 </body></html>
