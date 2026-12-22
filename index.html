@@ -649,4 +649,37 @@ syncCfg(); renderHist(); ping();
 })();
 </script>
 
+
+<!-- GUARDIA_PANEL_V1: no borra codigo previo -->
+<script>
+(function(){
+  if(window.__infielPanelGuard) return;
+  window.__infielPanelGuard = true;
+  const rutas = {
+    panel: "#panel",
+    vip: "#vip",
+    qr: "./yape-qr.png"
+  };
+  window.INFIEL_RUTAS = Object.assign({}, window.INFIEL_RUTAS || {}, rutas);
+  document.addEventListener("click", function(e){
+    const btn = e.target.closest("button,a,[role=button]");
+    if(!btn) return;
+    const txt = (btn.textContent || "").trim();
+    if(/acceder a panel/i.test(txt) && typeof window.pedirClavePanel === "function"){
+      const yaAbierto = document.querySelector("[data-panel-abierto='1']");
+      if(!yaAbierto){
+        e.preventDefault();
+        e.stopPropagation();
+        window.pedirClavePanel(function(){
+          document.querySelectorAll("[id*='panel'],[class*='panel'],[data-panel]").forEach(function(el){
+            if(getComputedStyle(el).display === "none") el.style.display = "block";
+            el.setAttribute("data-panel-abierto","1");
+          });
+        });
+      }
+    }
+  }, true);
+})();
+</script>
+
 </body></html>
